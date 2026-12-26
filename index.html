@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="description" content="مربی هوشمند بدنسازی طبیعی مبتنی بر مقالات معتبر علمی — حجم کسری، TDEE پویا، محاسبه هزینه واقعی و ریکاوری" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.json" />
+<title>FG — مربی هوشمند تو</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #f7f7f8;
+    --surface: #ffffff;
+    --surface-subtle: #f3f4f6;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --accent: #10a37f;
+    --accent-soft: rgba(16, 163, 127, 0.10);
+    --ink-btn: #111827;
+    --ink-btn-text: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.03);
+  }
+
+  .card-subtle {
+    background: #fafafa;
+    border: 1px solid #eceef1;
+    border-radius: 14px;
+  }
+
+  .tab-btn {
+    transition: all 0.16s ease;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    background: transparent;
+  }
+  .tab-btn:hover {
+    background: #eceef1;
+    color: var(--text-primary);
+  }
+  .tab-btn.active {
+    background: #111827;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(17, 24, 39, 0.14);
+  }
+
+  input[type="range"] {
+    accent-color: #10a37f;
+    cursor: pointer;
+  }
+
+  .custom-input {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    border-radius: 10px;
+    padding: 8px 11px;
+    width: 100%;
+    font-size: 0.875rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .custom-input:focus {
+    outline: none;
+    border-color: #10a37f;
+    box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.12);
+  }
+
+  .pill-choice {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill-choice:hover {
+    border-color: #9ca3af;
+    background: #f9fafb;
+  }
+  .pill-choice.selected {
+    background: #111827;
+    border-color: #111827;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .progress-track {
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    background: #111827;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    z-index: 60;
+    box-shadow: 0 12px 30px rgba(17, 24, 39, 0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.22s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media print {
+    body { background: #fff !important; }
+    .no-print { display: none !important; }
+    .card { box-shadow: none !important; border: 1px solid #d1d5db !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="min-h-screen pb-16">
+
+<!-- Ultra-Clean 10/10 Apple/GPT-Inspired Mobile & Desktop Header -->
+<header class="sticky top-0 z-40 border-b border-gray-200/80 bg-white/90 backdrop-blur-lg no-print">
+  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <!-- Brand Lockup (never squishes or wraps awkwardly) -->
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <div dir="ltr" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white flex items-center justify-center font-black text-sm sm:text-[15px] tracking-tight shadow-sm ring-1 ring-black/10 select-none">FG</div>
+      <div class="flex items-center gap-2 min-w-0">
+        <h1 class="text-sm sm:text-base font-bold text-gray-900 tracking-tight leading-none truncate">مربی هوشمند تو</h1>
+        <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/90 leading-none">PRO</span>
+      </div>
+    </div>
+
+    <!-- Single-Line Crisp Action Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-open-profile" class="h-9 px-3 sm:px-3.5 rounded-xl bg-gray-900 hover:bg-gray-800 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition shadow-sm">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="sm:hidden">پروفایل</span>
+        <span class="hidden sm:inline">پروفایل و ارزیابی</span>
+      </button>
+      <button id="btn-export-json" class="hidden md:inline-flex h-9 px-3 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-medium items-center gap-1.5 whitespace-nowrap shrink-0 transition" title="ذخیره نسخه پشتیبان">
+        <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>بکاپ</span>
+      </button>
+      <label class="hidden md:inline-flex h-9 px-3 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-medium items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer" title="بازیابی بکاپ">
+        <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>بازیابی</span>
+        <input id="in-import-json" type="file" accept=".json" class="hidden" />
+      </label>
+      <button id="btn-print" class="hidden sm:inline-flex h-9 px-3 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-medium items-center gap-1.5 whitespace-nowrap shrink-0 transition">
+        <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>چاپ / PDF</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+
+  <!-- Intake & Calibration Panel -->
+  <section id="profile-panel" class="card p-5 sm:p-6 mb-6 no-print">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3.5 border-b border-gray-100">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
+          <i data-lucide="user-check" class="w-4 h-4"></i>
+        </span>
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-gray-900">ارزیابی دقیق بدنی، آسیب‌دیدگی‌ها و بودجه</h2>
+          <p class="text-xs text-gray-500">هر عددی را تغییر دهید؛ محاسبات متابولیسم، سقف ژنتیکی، تمرین ایمن و هزینه سبد غذایی آنی به‌روز می‌شوند.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-preset-beginner" class="text-xs px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition">مثال: تازه‌کار لاغر</button>
+        <button id="btn-preset-overweight" class="text-xs px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition">مثال: اضافه‌وزن</button>
+        <button id="btn-toggle-panel" class="text-xs px-2.5 py-1.5 rounded-lg bg-white hover:bg-gray-50 text-gray-500 border border-gray-200">بستن پنل</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Column 1: Body Metrics + US Navy Calculator -->
+      <div class="card-subtle p-4 space-y-3.5">
+        <div class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+          <i data-lucide="ruler" class="w-3.5 h-3.5 text-emerald-600"></i> مشخصات فیزیکی و چربی بدن
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button class="pill-choice selected" data-field="gender" data-val="male">آقا</button>
+          <button class="pill-choice" data-field="gender" data-val="female">خانم</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">سن</label>
+            <input id="in-age" type="number" min="15" max="75" value="23" class="custom-input text-center font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">قد (cm)</label>
+            <input id="in-height" type="number" min="140" max="220" value="178" class="custom-input text-center font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">وزن (kg)</label>
+            <input id="in-weight" type="number" min="40" max="180" step="0.5" value="72" class="custom-input text-center font-semibold" />
+          </div>
+        </div>
+
+        <!-- Body Fat Mode Switch: Manual Slider vs US Navy Tape Measure -->
+        <div class="p-3 rounded-xl bg-white border border-gray-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-gray-700">روش محاسبه درصد چربی</span>
+            <div class="flex gap-1 bg-gray-100 p-0.5 rounded-lg text-[10px]">
+              <button id="bf-mode-slider" class="px-2 py-1 rounded-md font-semibold bg-white text-gray-900 shadow-sm">تخمین</button>
+              <button id="bf-mode-navy" class="px-2 py-1 rounded-md font-medium text-gray-600">متر (US Navy)</button>
+            </div>
+          </div>
+
+          <div id="bf-slider-box">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-gray-500">درصد چربی فعلی</span>
+              <span id="lbl-bf" class="font-bold text-emerald-700">18%</span>
+            </div>
+            <input id="in-bf" type="range" min="8" max="42" step="0.5" value="18" class="w-full" />
+          </div>
+
+          <div id="bf-navy-box" class="hidden space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-gray-500 mb-0.5">دور گردن (cm)</label>
+                <input id="in-neck" type="number" min="25" max="55" step="0.5" value="38" class="custom-input text-center text-xs py-1.5" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500 mb-0.5">دور کمر روی ناف (cm)</label>
+                <input id="in-waist" type="number" min="55" max="150" step="0.5" value="84" class="custom-input text-center text-xs py-1.5" />
+              </div>
+            </div>
+            <div id="hip-wrap" class="hidden">
+              <label class="block text-[10px] text-gray-500 mb-0.5">دور باسن (cm — ویژه خانم‌ها)</label>
+              <input id="in-hip" type="number" min="70" max="150" step="0.5" value="96" class="custom-input text-center text-xs py-1.5" />
+            </div>
+            <div class="text-[11px] text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg flex justify-between">
+              <span>درصد چربی دقیق (US Navy):</span>
+              <strong id="lbl-navy-bf">16.4%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">دور مچ دست (cm)</label>
+            <input id="in-wrist" type="number" min="13" max="24" step="0.5" value="17.5" class="custom-input text-center font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">دور مچ پا (cm)</label>
+            <input id="in-ankle" type="number" min="17" max="32" step="0.5" value="22.5" class="custom-input text-center font-semibold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 2: Goal, Schedule, Priority & Injuries -->
+      <div class="card-subtle p-4 space-y-3.5">
+        <div class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+          <i data-lucide="target" class="w-3.5 h-3.5 text-emerald-600"></i> هدف، اولویت عضلانی و ایمنی مفاصل
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-gray-500 mb-1.5">هدف اصلی</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button class="pill-choice selected text-xs py-2" data-field="goal" data-val="bulk">حجم خشک</button>
+            <button class="pill-choice text-xs py-2" data-field="goal" data-val="recomp">ریکامپ</button>
+            <button class="pill-choice text-xs py-2" data-field="goal" data-val="cut">چربی‌سوزی</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-gray-500 mb-1.5">تعداد روز تمرین در هفته</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button class="pill-choice text-xs py-2" data-field="days" data-val="3">۳ روز (فول‌بادی)</button>
+            <button class="pill-choice selected text-xs py-2" data-field="days" data-val="4">۴ روز (بالا/پایین)</button>
+            <button class="pill-choice text-xs py-2" data-field="days" data-val="5">۵ روز (تلفیقی)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">محل تمرین</label>
+            <select id="in-env" class="custom-input">
+              <option value="gym" selected>باشگاه بدنسازی</option>
+              <option value="home">خانه (دمبل و کش)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">عضله اولویت‌دار</label>
+            <select id="in-priority" class="custom-input">
+              <option value="balanced" selected>متعادل (همه بدن)</option>
+              <option value="chest_delt">سینه و سرشانه</option>
+              <option value="back">پشت و زیربغل</option>
+              <option value="legs">پا و باسن</option>
+              <option value="arms">بازو (جلو/پشت‌بازو)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">فعالیت روزمره</label>
+            <select id="in-activity" class="custom-input">
+              <option value="1.25">پشت‌میزی (کم‌تحرک)</option>
+              <option value="1.4" selected>متوسط</option>
+              <option value="1.58">پرتحرک</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">سابقه تمرین</label>
+            <select id="in-exp" class="custom-input">
+              <option value="new" selected>تازه‌کار (۰–۶ ماه)</option>
+              <option value="novice">مبتدی (۶–۱۲ ماه)</option>
+              <option value="inter">نیمه‌حرفه‌ای (۱–۲ سال)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Injury Filter -->
+        <div class="p-3 rounded-xl bg-white border border-gray-200">
+          <div class="text-[11px] font-semibold text-gray-700 mb-2">محدودیت یا آسیب‌دیدگی (جایگزینی خودکار حرکات):</div>
+          <div class="flex flex-wrap gap-3 text-xs text-gray-700">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="inj-back" type="checkbox" class="accent-emerald-600 w-3.5 h-3.5" /> کمردرد / دیسک
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="inj-shoulder" type="checkbox" class="accent-emerald-600 w-3.5 h-3.5" /> درد شانه
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="inj-knee" type="checkbox" class="accent-emerald-600 w-3.5 h-3.5" /> درد زانو
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 3: Real Budget & Dietary Exclusions -->
+      <div class="card-subtle p-4 space-y-3.5">
+        <div class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+          <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-600"></i> بودجه ماهانه و محدودیت غذایی
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="text-gray-500">سقف بودجه ماهانه تغذیه</span>
+            <span id="lbl-budget" class="font-extrabold text-gray-900 text-sm">20.0 میلیون تومان</span>
+          </div>
+          <input id="in-budget" type="range" min="10" max="45" step="1" value="20" class="w-full" />
+          <div class="flex justify-between text-[10px] text-gray-400 mt-0.5">
+            <span>اقتصادی (۱۰–۱۶م)</span>
+            <span>متوسط (۱۷–۲۷م)</span>
+            <span>حرفه‌ای (۲۸م+)</span>
+          </div>
+        </div>
+
+        <div id="budget-tier-badge" class="p-3 rounded-xl bg-white border border-gray-200 text-xs text-gray-700 leading-relaxed">
+          سطح <strong>متوسط</strong>: محاسبه دقیق هزینه بر اساس گرم واقعی مواد غذایی.
+        </div>
+
+        <div class="p-3 rounded-xl bg-white border border-gray-200 space-y-2">
+          <div class="text-[11px] font-semibold text-gray-700">حذف یا محدودیت غذایی (جایگزینی هوشمند):</div>
+          <div class="grid grid-cols-2 gap-2 text-xs text-gray-700">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="in-lactose" type="checkbox" class="accent-emerald-600 w-3.5 h-3.5" /> بدون لبنیات
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="in-nosupp" type="checkbox" class="accent-emerald-600 w-3.5 h-3.5" /> بدون مکمل
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="in-noredmeat" type="checkbox" class="accent-emerald-600 w-3.5 h-3.5" /> بدون گوشت قرمز
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="in-nochicken" type="checkbox" class="accent-emerald-600 w-3.5 h-3.5" /> بدون مرغ
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Crisp KPI Strip -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+    <div class="card p-4">
+      <div class="flex items-center justify-between text-xs text-gray-500 mb-1.5">
+        <span>کالری هدف روزانه</span>
+        <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></span>
+      </div>
+      <div class="text-2xl font-black text-gray-900" id="kpi-kcal">2,650 <span class="text-xs font-normal text-gray-400">kcal</span></div>
+      <div class="text-[11px] text-emerald-700 font-medium mt-1" id="kpi-kcal-sub">TDEE: 2,380 • مازاد کنترل‌شده</div>
+    </div>
+
+    <div class="card p-4">
+      <div class="flex items-center justify-between text-xs text-gray-500 mb-1.5">
+        <span>پروتئین روزانه</span>
+        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="beef" class="w-4 h-4"></i></span>
+      </div>
+      <div class="text-2xl font-black text-gray-900" id="kpi-prot">144 <span class="text-xs font-normal text-gray-400">گرم</span></div>
+      <div class="text-[11px] text-gray-500 mt-1" id="kpi-macros-sub">کربوهیدرات: 340g • چربی: 65g</div>
+    </div>
+
+    <div class="card p-4">
+      <div class="flex items-center justify-between text-xs text-gray-500 mb-1.5">
+        <span>سقف وزن طبیعی (چربی ۱۰٪)</span>
+        <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="dna" class="w-4 h-4"></i></span>
+      </div>
+      <div class="text-2xl font-black text-gray-900" id="kpi-ceiling">83.5 <span class="text-xs font-normal text-gray-400">kg</span></div>
+      <div class="text-[11px] text-sky-700 font-medium mt-1" id="kpi-ceiling-sub">پتانسیل باقی‌مانده: +16.2 kg</div>
+    </div>
+
+    <div class="card p-4">
+      <div class="flex items-center justify-between text-xs text-gray-500 mb-1.5">
+        <span>هزینه محاسبه‌شده رژیم</span>
+        <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+      </div>
+      <div class="text-2xl font-black text-gray-900" id="kpi-cost">6.8 <span class="text-xs font-normal text-gray-400">م/ماه</span></div>
+      <div class="text-[11px] font-medium mt-1" id="kpi-cost-sub">درون بودجه شما</div>
+    </div>
+  </section>
+
+  <!-- Segmented Pill Navigation -->
+  <nav class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-gray-200/70 mb-6 no-print" id="main-tabs">
+    <button class="tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2" data-tab="genetic">
+      <i data-lucide="dna" class="w-4 h-4"></i> سقف ژنتیکی و رشد
+    </button>
+    <button class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2" data-tab="measurements">
+      <i data-lucide="ruler" class="w-4 h-4"></i> سایز بدن و تخمین رشد
+    </button>
+    <button class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2" data-tab="workout">
+      <i data-lucide="dumbbell" class="w-4 h-4"></i> تمرین و لاگ وزنه‌ها
+    </button>
+    <button class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2" data-tab="nutrition">
+      <i data-lucide="utensils" class="w-4 h-4"></i> تغذیه و محاسبه هزینه
+    </button>
+    <button class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2" data-tab="supps">
+      <i data-lucide="pill" class="w-4 h-4"></i> مکمل‌ها و ریکاوری
+    </button>
+    <button class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2" data-tab="sources">
+      <i data-lucide="book-open" class="w-4 h-4"></i> منابع علمی
+    </button>
+  </nav>
+
+  <!-- TAB 1: GENETIC CEILING -->
+  <section id="tab-genetic" class="tab-pane space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-gray-900 text-base">آنالیز سقف ژنتیکی طبیعی</h3>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 font-semibold" title="بازه مرجع تاریخی با حاشیه خطای ±۶٪">Casey Butt (±6%) + FFMI</span>
+        </div>
+
+        <p class="text-xs text-gray-600 leading-relaxed">
+          بر اساس قد (<strong id="txt-h" class="text-gray-900">178</strong> cm)، دور مچ دست (<strong id="txt-w" class="text-gray-900">17.5</strong> cm) و مچ پا (<strong id="txt-a" class="text-gray-900">22.5</strong> cm)، حداکثر توده عضلانی طبیعی بدن شما و جایگاه فعلی‌تان محاسبه شده است:
+        </p>
+
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-gray-600 font-medium">پیشرفت نسبت به سقف ژنتیکی</span>
+            <span id="gen-pct-lbl" class="font-extrabold text-emerald-700">74%</span>
+          </div>
+          <div class="progress-track h-2.5">
+            <div id="gen-pct-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width:74%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-gray-500 pt-1">
+            <span>توده خالص فعلی: <strong id="gen-cur-lbm" class="text-gray-900">59.0 kg</strong></span>
+            <span>سقف طبیعی: <strong id="gen-max-lbm" class="text-emerald-700">75.2 kg</strong></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+            <div class="text-[10px] text-gray-500">استخوان‌بندی</div>
+            <div id="gen-frame" class="text-xs font-bold text-gray-900 mt-0.5">متوسط</div>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+            <div class="text-[10px] text-gray-500">شاخص FFMI</div>
+            <div id="gen-ffmi" class="text-xs font-bold text-emerald-700 mt-0.5">18.8 ± 0.8</div>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+            <div class="text-[10px] text-gray-500">وزن ایده‌آل (۱۲٪)</div>
+            <div id="gen-weight-12" class="text-xs font-bold text-gray-900 mt-0.5">85.4 kg</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold text-gray-700 mb-2">سقف سایز طبیعی عضلات (در چربی ~۱۰٪ بدون پمپ):</div>
+          <div class="grid grid-cols-3 gap-2 text-center" id="gen-measurements"></div>
+          <p id="gen-caveat" class="text-[11px] text-gray-500 mt-2.5 leading-relaxed bg-gray-50 border border-gray-200/70 rounded-xl p-2.5"></p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 card p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-gray-900 text-base">نمودار رشد واقع‌بینانه ۴ ساله (بدنسازی طبیعی)</h3>
+              <p class="text-xs text-gray-500">بر اساس مدل Lyle McDonald / Alan Aragon</p>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">سال اول = سریع‌ترین جهش</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="growth-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3.5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-gray-50">
+            <span class="text-emerald-700 font-bold block mb-0.5">سال اول (Newbie Gains)</span>
+            <span class="text-gray-600">بخش بزرگی از عضله‌سازی عمرتان با یادگیری فرم صحیح در ۱۲ ماه اول رخ می‌دهد.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50">
+            <span class="text-sky-700 font-bold block mb-0.5">سال دوم و سوم</span>
+            <span class="text-gray-600">سرعت رشد نصف می‌شود اما قدرت، تفکیک و تقارن بدنی کاملاً حرفه‌ای می‌شود.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50">
+            <span class="text-amber-700 font-bold block mb-0.5">انتظار واقعی</span>
+            <span class="text-gray-600">هدف‌گذاری بر اساس این نمودار جلوی ناامیدی و افتادن در دام داروهای غیرمجاز را می‌گیرد.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- TAB 1.5: BODY MEASUREMENTS & GROWTH ESTIMATOR -->
+  <section id="tab-measurements" class="tab-pane hidden space-y-5">
+    <!-- Input Card: All 10 Measurements -->
+    <div class="card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-bold text-gray-900 text-base">ثبت سایزهای فعلی بدن (سانتی‌متر)</h3>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">همگام‌سازی خودکار با پروفایل</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">سایز هر بخش را صبح ناشتا و بدون پمپ وارد کنید تا پتانسیل رشد سال اول، سقف طبیعی و نسبت‌های تقارن دقیق محاسبه شود.</p>
+        </div>
+        <button id="btn-save-snapshot" class="h-9 px-3.5 rounded-xl bg-gray-900 hover:bg-gray-800 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition shadow-sm">
+          <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> ثبت اسنپ‌شات امروز
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="measure-inputs-grid">
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-wrist" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور مچ دست</span>
+            <span class="text-[10px] font-normal text-emerald-700">مرجع استخوان</span>
+          </label>
+          <input id="m-wrist" data-mkey="wrist" type="number" step="0.5" min="13" max="24" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-arm" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور بازو</span>
+            <span class="text-[10px] font-normal text-gray-400">منقبض</span>
+          </label>
+          <input id="m-arm" data-mkey="arm" type="number" step="0.5" min="20" max="60" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-forearm" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور ساعد</span>
+            <span class="text-[10px] font-normal text-gray-400">کشیده</span>
+          </label>
+          <input id="m-forearm" data-mkey="forearm" type="number" step="0.5" min="18" max="48" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-chest" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور سینه</span>
+            <span class="text-[10px] font-normal text-gray-400">دم عادی</span>
+          </label>
+          <input id="m-chest" data-mkey="chest" type="number" step="0.5" min="65" max="155" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-shoulders" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور سرشانه</span>
+            <span class="text-[10px] font-normal text-gray-400">عریض‌ترین</span>
+          </label>
+          <input id="m-shoulders" data-mkey="shoulders" type="number" step="0.5" min="80" max="175" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-waist" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور کمر</span>
+            <span class="text-[10px] font-normal text-gray-400">روی ناف</span>
+          </label>
+          <input id="m-waist" data-mkey="waist" type="number" step="0.5" min="55" max="150" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-hip" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور باسن</span>
+            <span class="text-[10px] font-normal text-gray-400">عریض‌ترین</span>
+          </label>
+          <input id="m-hip" data-mkey="hip" type="number" step="0.5" min="70" max="155" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-thigh" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور ران</span>
+            <span class="text-[10px] font-normal text-gray-400">میانه ران</span>
+          </label>
+          <input id="m-thigh" data-mkey="thigh" type="number" step="0.5" min="38" max="90" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-calf" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور ساق</span>
+            <span class="text-[10px] font-normal text-gray-400">پهن‌ترین</span>
+          </label>
+          <input id="m-calf" data-mkey="calf" type="number" step="0.5" min="25" max="58" class="m-input custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50/90 border border-gray-200/80">
+          <label for="m-neck" class="flex items-center justify-between text-[11px] font-semibold text-gray-700 mb-1.5">
+            <span>دور گردن</span>
+            <span class="text-[10px] font-normal text-gray-400">زیر سیب</span>
+          </label>
+          <input id="m-neck" data-mkey="neck" type="number" step="0.5" min="26" max="55" class="m-input custom-input text-center font-bold" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Symmetry & Growth Summary KPIs -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-4">
+        <div class="flex items-center justify-between text-xs text-gray-500">
+          <span>نسبت V-Taper (سرشانه به کمر)</span>
+          <span id="m-vtaper-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">رو به رشد</span>
+        </div>
+        <div id="m-vtaper-val" class="text-2xl font-extrabold text-gray-900 mt-1.5">1.38</div>
+        <div id="m-vtaper-sub" class="text-[11px] text-gray-500 mt-1">نسبت طلایی کلاسیک: 1.62</div>
+      </div>
+      <div class="card p-4">
+        <div class="text-xs text-gray-500">بیشترین ظرفیت رشد (اولویت تمرینی)</div>
+        <div id="m-lagging-val" class="text-lg font-extrabold text-emerald-700 mt-1.5">سرشانه و سینه</div>
+        <div id="m-lagging-sub" class="text-[11px] text-gray-500 mt-1">عضلاتی که بیشترین فاصله تا سقف طبیعی دارند</div>
+      </div>
+      <div class="card p-4">
+        <div class="text-xs text-gray-500">میانگین رسیدن به سقف سایز عضلات</div>
+        <div id="m-avg-pct-val" class="text-2xl font-extrabold text-gray-900 mt-1.5">82%</div>
+        <div id="m-avg-pct-sub" class="text-[11px] text-gray-500 mt-1">بر اساس ۷ گروه عضلانی اصلی و استخوان‌بندی شما</div>
+      </div>
+      <div class="card p-4">
+        <div class="flex items-center justify-between text-xs text-gray-500">
+          <span>نسبت کمر به قد (WHtR)</span>
+          <span id="m-whtr-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">سالم و فیت</span>
+        </div>
+        <div id="m-whtr-val" class="text-2xl font-extrabold text-gray-900 mt-1.5">0.47</div>
+        <div id="m-whtr-sub" class="text-[11px] text-gray-500 mt-1">حد سالم و ادامه حجم خشک: زیر 0.50</div>
+      </div>
+    </div>
+
+    <!-- Growth Table + Comparison Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 card p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-gray-900 text-base">تخمین رشد عضله‌به‌عضله و تناسب اندام</h3>
+            <p class="text-xs text-gray-500">سایز فعلی در برابر رشد واقع‌بینانه سال اول و سقف ژنتیکی طبیعی</p>
+          </div>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 font-semibold">بر پایه مچ و قد</span>
+        </div>
+        <div id="measure-growth-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-5">
+        <div class="card p-5">
+          <div class="mb-3">
+            <h3 class="font-bold text-gray-900 text-base">نمودار فعلی در برابر سقف طبیعی</h3>
+            <p class="text-xs text-gray-500">مقایسه بصری سایز امروز با پیش‌بینی سال ۱ و سقف طبیعی (cm)</p>
+          </div>
+          <div class="relative h-80 w-full">
+            <canvas id="measure-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-gray-900 text-sm">تاریخچه اسنپ‌شات‌ها</h4>
+            <span id="snap-count" class="text-[11px] text-gray-500">۰ ثبت</span>
+          </div>
+          <div id="measure-snapshots-list" class="space-y-2 text-xs text-gray-500">
+            هنوز اسنپ‌شاتی ثبت نشده است. با دکمه «ثبت اسنپ‌شات امروز» روند رشد سانتی‌متری خود را ماه‌به‌ماه نگه دارید.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: WORKOUT + FRACTIONAL VOLUME + HOOPER READINESS + DDP LOGGER (v4) -->
+  <section id="tab-workout" class="tab-pane hidden space-y-5">
+    <!-- Daily Sleep & Hooper Readiness Check-In + Reactive Deload Control -->
+    <div class="card p-5 space-y-4 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-bold text-gray-900 text-base">آمادگی امروز، خواب و دیلود هوشمند</h3>
+            <span id="readiness-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">آمادگی عالی</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-0.5">شاخص هوپر (Hooper Index) و ساعات خواب؛ زیر ۵ ساعت خواب سنتز پروتئین عضله را ~۱۸٪ کاهش می‌دهد (Lamon 2021).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-toggle-deload" class="h-9 px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50">
+            <i data-lucide="battery-charging" class="w-3.5 h-3.5"></i> <span id="deload-btn-lbl">هفته دیلود فعال: خاموش</span>
+          </button>
+          <button id="btn-save-readiness" class="h-9 px-3.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i> ثبت آمادگی امروز
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+          <label class="flex justify-between text-[11px] font-semibold text-gray-700 mb-1">
+            <span>خواب دیشب (ساعت)</span>
+            <strong id="lbl-sleep-hrs" class="text-emerald-700">7.5</strong>
+          </label>
+          <input id="in-sleep-hrs" type="range" min="3.5" max="10" step="0.5" value="7.5" class="w-full" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+          <label class="flex justify-between text-[11px] font-semibold text-gray-700 mb-1">
+            <span>کیفیت خواب (۱ عالی–۷ بد)</span>
+            <strong id="lbl-h-sleep">2</strong>
+          </label>
+          <input id="in-h-sleep" type="range" min="1" max="7" step="1" value="2" class="w-full" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+          <label class="flex justify-between text-[11px] font-semibold text-gray-700 mb-1">
+            <span>خستگی عمومی (۱–۷)</span>
+            <strong id="lbl-h-fatigue">3</strong>
+          </label>
+          <input id="in-h-fatigue" type="range" min="1" max="7" step="1" value="3" class="w-full" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+          <label class="flex justify-between text-[11px] font-semibold text-gray-700 mb-1">
+            <span>استرس روزانه (۱–۷)</span>
+            <strong id="lbl-h-stress">3</strong>
+          </label>
+          <input id="in-h-stress" type="range" min="1" max="7" step="1" value="3" class="w-full" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80 col-span-2 sm:col-span-1">
+          <label class="flex justify-between text-[11px] font-semibold text-gray-700 mb-1">
+            <span>کوفتگی DOMS (۱–۷)</span>
+            <strong id="lbl-h-doms">3</strong>
+          </label>
+          <input id="in-h-doms" type="range" min="1" max="7" step="1" value="3" class="w-full" />
+        </div>
+      </div>
+
+      <div id="readiness-alert" class="hidden p-3.5 rounded-xl text-xs leading-relaxed"></div>
+    </div>
+
+    <!-- Main Workout Card -->
+    <div class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-bold text-gray-900 text-base" id="workout-split-title">برنامه ۴ روزه بالاتنه / پایین‌تنه</h3>
+            <span id="workout-safety-badge" class="hidden text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">فیلتر ایمنی فعال</span>
+            <span id="workout-deload-badge" class="hidden text-[11px] px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-semibold">دیلود فعال (۵۰٪ ست • RIR 3-4)</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-0.5" id="workout-split-desc"></p>
+        </div>
+
+        <!-- Built-in Rest Timer (Singer 2024 aligned: 75s / 90s / 150s / 180s) -->
+        <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl no-print">
+          <i data-lucide="timer" class="w-4 h-4 text-emerald-600"></i>
+          <span id="rest-display" class="font-mono font-bold text-sm text-gray-900 w-12 text-center">01:30</span>
+          <button class="timer-preset text-[11px] px-2 py-1 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 font-medium" data-sec="60">60s</button>
+          <button class="timer-preset text-[11px] px-2 py-1 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 font-medium" data-sec="90">90s</button>
+          <button class="timer-preset text-[11px] px-2 py-1 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 font-medium" data-sec="120">120s</button>
+          <button class="timer-preset text-[11px] px-2 py-1 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 font-medium" data-sec="180">180s</button>
+          <button id="btn-timer-stop" class="text-[11px] px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-medium">توقف</button>
+        </div>
+      </div>
+
+      <!-- Day Tabs -->
+      <div class="flex flex-wrap gap-2 mb-4 no-print" id="workout-day-tabs"></div>
+
+      <!-- Exercises + Per-Set DDP Logger -->
+      <div id="workout-exercises" class="space-y-3"></div>
+
+      <!-- Post-Session RP 3-Tap Micro-Check -->
+      <div class="mt-5 p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-gray-900">بازخورد پایان جلسه (اتورگولاسیون جلسه بعد)</span>
+          <button id="btn-save-session-fb" class="text-[11px] px-3 py-1 rounded-lg bg-gray-900 text-white font-semibold hover:bg-gray-800">ثبت بازخورد جلسه</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">ریکاوری کوفتگی جلسه قبل</label>
+            <select id="fb-soreness" class="custom-input text-xs py-1.5">
+              <option value="recovered">کامل ریکاوری شده</option>
+              <option value="mild">کوفتگی خفیف</option>
+              <option value="still_sore">هنوز گرفته (حجم اضافه نشود)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">کیفیت پمپ و ارتباط ذهن-عضله</label>
+            <select id="fb-pump" class="custom-input text-xs py-1.5">
+              <option value="high">عالی</option>
+              <option value="moderate" selected>متوسط</option>
+              <option value="low">ضعیف</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">فشار/درد مفصلی (۰ تا ۳)</label>
+            <select id="fb-joint" class="custom-input text-xs py-1.5">
+              <option value="0">۰ — بدون درد</option>
+              <option value="1">۱ — کشیدگی خفیف</option>
+              <option value="2">۲ — فشار آزاردهنده</option>
+              <option value="3">۳ — درد واضح (نیاز به تعویض حرکت)</option>
+            </select>
+          </div>
+        </div>
+        <div id="session-fb-advice" class="text-[11px] text-emerald-800 font-medium hidden"></div>
+      </div>
+
+      <div class="mt-4 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-gray-700 leading-relaxed">
+        <strong class="text-emerald-800">سیستم Dynamic Double Progression (DDP) + فیلتر دقت 1RM:</strong>
+        هر ست به‌طور مستقل بررسی می‌شود؛ هر زمان در یک ست به سقف تکرار با RIR هدف رسیدید، افزایش وزنه همان ست برای جلسه بعد پیشنهاد می‌شود. محاسبه 1RM (فرمول Epley) طبق استاندارد علمی فقط برای ست‌های ۱۰ تکرار و کمتر نمایش داده می‌شود.
+      </div>
+    </div>
+
+    <!-- Weekly Fractional Set Volume Dashboard (Pelland 2025/2026: Direct 1.0x + Indirect 0.5x) -->
+    <div class="card p-5 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-gray-900 text-base">داشبورد حجم هفتگی عضلات (ست‌های مؤثر کسری)</h3>
+          <p class="text-xs text-gray-500">محاسبه بر اساس مدل Pelland 2025/2026: هر ست مستقیم = ۱.۰ ست و هر ست غیرمستقیم/کمکی = ۰.۵ ست • محدوده طلایی: ۱۰ تا ۲۰ ست/هفته</p>
+        </div>
+        <span id="session-cap-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">توزیع حجم متعادل</span>
+      </div>
+      <div id="fractional-volume-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: NUTRITION + DYNAMIC TDEE + TRUE MACRO ENGINE + DIET BREAKS (v4) -->
+  <section id="tab-nutrition" class="tab-pane hidden space-y-5">
+    <!-- Dynamic TDEE, 7-Day EMA Weight Trend & NEAT Step Check-In -->
+    <div class="card p-5 space-y-4 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-bold text-gray-900 text-base">پایش TDEE واقعی، روند ۷ روزه وزن (EMA) و قدم‌ها (NEAT)</h3>
+            <span id="dynamic-tdee-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">مدل پایه (تا ثبت ۷ روز)</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-0.5">ثبت منظم وزن ناشتا، کالری و قدم روزانه باعث می‌شود سیستم نوسان آب بدن را حذف کند و TDEE واقعی بدن شما را یاد بگیرد.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="in-bmr-model" class="custom-input text-xs py-1.5 w-auto">
+            <option value="mifflin">فرمول Mifflin-St Jeor (پیش‌فرض)</option>
+            <option value="katch">فرمول Katch-McArdle (بر پایه FFM)</option>
+            <option value="cunningham">فرمول Cunningham (ورزشکار خشک)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end text-xs">
+        <div>
+          <label class="block text-[11px] text-gray-600 mb-1">وزن ناشتا امروز (kg)</label>
+          <input id="ci-weight" type="number" step="0.1" min="35" max="180" class="custom-input text-center font-bold" placeholder="72.0" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-600 mb-1">کالری مصرفی (kcal)</label>
+          <input id="ci-kcal" type="number" step="50" min="800" max="6500" class="custom-input text-center font-bold" placeholder="2500" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-600 mb-1">قدم روزانه (NEAT)</label>
+          <input id="ci-steps" type="number" step="500" min="0" max="35000" class="custom-input text-center font-bold" placeholder="8000" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-600 mb-1">کف قدم هدف</label>
+          <input id="in-baseline-steps" type="number" step="500" min="2000" max="20000" class="custom-input text-center font-semibold" />
+        </div>
+        <button id="btn-log-checkin" class="h-[38px] px-3.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition col-span-2 sm:col-span-1">
+          ثبت چک‌این روزانه
+        </button>
+      </div>
+
+      <div id="dynamic-tdee-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+      <div id="adaptation-alert" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+    </div>
+
+    <!-- Cut Phase Management: Diet Break & 2-Day Carb Refeed (visible when goal === cut) -->
+    <div id="cut-strategy-panel" class="hidden card p-5 space-y-3 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 class="font-bold text-gray-900 text-sm">مدیریت فشار رژیم کات (Diet Break و ریفید ۲ روزه)</h4>
+          <p class="text-xs text-gray-500">بر اساس مطالعات Peos 2021 (ICECAP) و Siedler 2023؛ ابزار مدیریت گرسنگی و پایبندی (نه «شوک متابولیک»).</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button class="diet-phase-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition" data-phase="normal">کات عادی</button>
+          <button class="diet-phase-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition" data-phase="refeed_2d">ریفید ۲ روزه (کربوهیدرات)</button>
+          <button class="diet-phase-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition" data-phase="diet_break">استراحت رژیم (۱–۲ هفته)</button>
+        </div>
+      </div>
+      <div id="diet-phase-info" class="text-xs text-gray-600 bg-gray-50 border border-gray-200/80 rounded-xl p-3 leading-relaxed"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-gray-900 text-base">برنامه غذایی روزانه با محاسبه واقعی ماکرو و قیمت بازار</h3>
+            <p class="text-xs text-gray-500">جمع کالری، پروتئین، کربوهیدرات، چربی و فیبر هر وعده دقیقاً از جدول مواد غذایی محاسبه شده است.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-700 cursor-pointer">
+              <input id="in-presleep" type="checkbox" class="accent-emerald-600" />
+              <span>پروتئین قبل خواب</span>
+            </label>
+            <button id="btn-toggle-prices" class="px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="tag" class="w-3.5 h-3.5"></i> ویرایش قیمت بازار
+            </button>
+            <button id="btn-swap-meals" class="px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> تغییر تنوع
+            </button>
+          </div>
+        </div>
+
+        <!-- Editable Market Prices Drawer -->
+        <div id="prices-drawer" class="hidden p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-3 no-print">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-800">نرخ روز بازار ایران — اوایل دی ۱۴۰۵ (هزار تومان، قابل ویرایش)</span>
+            <button id="btn-reset-prices" class="text-[11px] text-emerald-700 hover:underline">بازگشت به پیش‌فرض</button>
+          </div>
+          <div id="price-inputs-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Meal Sum Audit Strip + Warnings -->
+        <div id="meal-audit-strip" class="p-3 rounded-xl bg-gray-50 border border-gray-200/80 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        <div id="macro-warnings" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed"></div>
+
+        <div id="meals-container" class="space-y-3"></div>
+
+        <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 text-xs text-gray-700 leading-relaxed">
+          <strong class="text-sky-900">توزیع پروتئین و افسانه سقف ۳۰ گرم (Trommelen 2023 + Schoenfeld 2018):</strong>
+          مهم‌ترین معیار رسیدن به مجموع پروتئین روزانه است. تقسیم آن بین ۳ تا ۵ وعده (<span id="per-meal-prot-guide" class="font-bold text-gray-900">۳۵ تا ۴۵ گرم</span> در هر وعده) ایده‌آل است، اما اگر برنامه روزانه‌تان ۲ یا ۳ وعده بزرگ‌تر می‌طلبد، وعده‌های ۶۰ تا ۱۰۰ گرم پروتئین هم کاملاً جذب و برای عضله‌سازی مصرف می‌شوند.
+        </div>
+      </div>
+
+      <!-- Right Column: Macro Chart + Fiber + Exact Cost Breakdown -->
+      <div class="lg:col-span-4 space-y-5">
+        <div class="card p-5">
+          <h4 class="font-bold text-gray-900 text-sm mb-3">توزیع ماکروها و فیبر روزانه</h4>
+          <div class="relative h-48 w-full">
+            <canvas id="macro-chart"></canvas>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-3 text-center text-xs">
+            <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+              <div class="text-emerald-700 font-extrabold" id="m-prot">144g</div>
+              <div class="text-[10px] text-gray-500">پروتئین <span id="m-prot-rule"></span></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+              <div class="text-sky-700 font-extrabold" id="m-carb">340g</div>
+              <div class="text-[10px] text-gray-500">کربوهیدرات</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+              <div class="text-amber-600 font-extrabold" id="m-fat">65g</div>
+              <div class="text-[10px] text-gray-500">چربی (کف هورمونی)</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+              <div class="text-violet-700 font-extrabold" id="m-fiber">35g</div>
+              <div class="text-[10px] text-gray-500">فیبر هدف (14g/1000)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-gray-900 text-sm">فاکتور دقیق خرید هفتگی و ماهانه</h4>
+            <span id="cost-status-pill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700">درون بودجه</span>
+          </div>
+          <ul id="grocery-list" class="space-y-2 text-xs text-gray-700"></ul>
+          <div class="pt-3 border-t border-gray-100 space-y-1.5 text-xs">
+            <div class="flex justify-between text-gray-600">
+              <span>جمع هزینه هفتگی:</span>
+              <strong id="cost-weekly" class="text-gray-900">1,650,000 تومان</strong>
+            </div>
+            <div class="flex justify-between text-gray-800 text-sm font-bold">
+              <span>برآورد کل ماهانه (۳۰ روز):</span>
+              <span id="cost-monthly" class="text-emerald-700">7,050,000 تومان</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TIERED SUPPLEMENTS, CAFFEINE SLEEP CUTOFF & RECOVERY (v4) -->
+  <section id="tab-supps" class="tab-pane hidden space-y-5">
+    <!-- Caffeine Bedtime Cutoff & Creatine Saturation Controls -->
+    <div class="card p-5 space-y-4 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-gray-900 text-base">ماشین‌حساب قطع کافئین (محافظت از خواب) و پنجره کراتین</h3>
+          <p class="text-xs text-gray-500 mt-0.5">بر اساس متاآنالیز Gardiner 2023: قهوه (~۱۰۷mg) باید حداقل ۸.۸ ساعت و پمپ (+۲۰۰mg) حداقل ۱۳.۲ ساعت قبل خواب قطع شود.</p>
+        </div>
+        <button id="btn-creatine-start" class="h-9 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span id="creatine-btn-lbl">تازه کراتین شروع کردم (توقف ۱۴ روزه هشدار وزن)</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center text-xs">
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+          <label class="block text-[11px] font-semibold text-gray-700 mb-1">ساعت شروع تمرین</label>
+          <input id="in-workout-time" type="time" class="custom-input text-center font-bold" />
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+          <label class="block text-[11px] font-semibold text-gray-700 mb-1">ساعت خواب شبانه</label>
+          <input id="in-bedtime" type="time" class="custom-input text-center font-bold" />
+        </div>
+        <div id="caffeine-cutoff-box" class="p-3 rounded-xl border text-xs leading-relaxed"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-gray-900 text-base">استک مکمل‌ها بر اساس سطح شواهد علمی</h3>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Tier A / Tier B</span>
+        </div>
+        <div id="supps-list" class="space-y-3"></div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-5">
+        <div class="card p-5 space-y-4">
+          <h3 class="font-bold text-gray-900 text-base">هیدراتاسیون، خواب و اصول ریکاوری</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80">
+              <div class="text-xs text-sky-700 font-semibold mb-1 flex items-center gap-1.5"><i data-lucide="droplets" class="w-4 h-4"></i> آب روزانه</div>
+              <div id="rec-water" class="text-xl font-extrabold text-gray-900">3.4 لیتر</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">جلوگیری از افت >۲٪ وزن آب بدن</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-violet-50/70 border border-violet-200/80">
+              <div class="text-xs text-violet-700 font-semibold mb-1 flex items-center gap-1.5"><i data-lucide="moon" class="w-4 h-4"></i> خواب شبانه</div>
+              <div class="text-xl font-extrabold text-gray-900">۷ تا ۹ ساعت</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">محدوده استاندارد بنیاد خواب (NSF)</div>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 text-xs text-gray-600 leading-relaxed">
+            <strong class="text-emerald-700 block mb-1">پروتکل گرم‌کردن استاندارد (۷ دقیقه):</strong>
+            ۳ دقیقه پیاده‌روی سریع، ۲ دقیقه موبیلیتی مفاصل شانه و لگن، و ۲ ست گرم‌کردن حرکت اول با ۵۰٪ و ۷۵٪ وزنه اصلی.
+          </div>
+        </div>
+
+        <!-- Tier F: Do Not Waste Money -->
+        <div class="card p-5 space-y-3 border-rose-200/80">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-rose-800 text-sm">Tier F — مکمل‌هایی که پولتان را هدر می‌دهند</h4>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold">رد شده در پژوهش‌ها</span>
+          </div>
+          <div class="space-y-2 text-xs text-gray-600 leading-relaxed">
+            <div class="p-3 rounded-xl bg-rose-50/50 border border-rose-100">
+              <strong class="text-gray-900">BCAA جداگانه (Wolfe 2017):</strong> بدون ۶ آمینواسید ضروری دیگر نمی‌تواند سنتز پروتئین را پایدار نگه دارد. بودجه‌اش را صرف وی یا غذای کامل کنید.
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/50 border border-rose-100">
+              <strong class="text-gray-900">بوسترهای تستوسترون گیاهی (Clemesha 2020):</strong> کمتر از ۲۵٪ ترکیباتشان شواهد مثبت دارند و ۱۳ محصول در بررسی آزمایشگاهی از حد مجاز ایمن روی/B6 فراتر رفته بودند.
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/50 border border-rose-100">
+              <strong class="text-gray-900">گلوتامین برای عضله‌سازی (Candow 2001):</strong> در افراد سالم با پروتئین کافی هیچ برتری نسبت به دارونما در حجم یا قدرت ندارد.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PEER-REVIEWED SCIENTIFIC SOURCES & METHODOLOGY -->
+  <section id="tab-sources" class="tab-pane hidden space-y-5">
+    <div class="card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-bold text-gray-900 text-base">کتابخانه مقالات و منابع علمی اپلیکیشن</h3>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">PubMed / PMC / ISSN</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">هر فرمول، محدوده ست، نرخ کاهش/افزایش وزن، دوز مکمل و هشدار خواب در این اپلیکیشن مستقیماً بر پایه پژوهش‌های داوری‌شده زیر پیاده‌سازی شده است.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 no-print" id="source-filter-pills">
+          <button class="src-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 text-white" data-cat="all">همه</button>
+          <button class="src-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200" data-cat="training">تمرین و هایپرتروفی</button>
+          <button class="src-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200" data-cat="nutrition">تغذیه و متابولیسم</button>
+          <button class="src-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200" data-cat="supps">مکمل‌ها</button>
+          <button class="src-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200" data-cat="recovery">خواب، ریکاوری و ترکیب بدن</button>
+        </div>
+      </div>
+
+      <div id="sources-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80 text-xs text-gray-600 leading-relaxed">
+        <strong class="text-gray-900 block mb-1">شفافیت علمی و محدودیت‌ها:</strong>
+        مدل‌های <strong>Casey Butt</strong> (سقف سایز عضلات بر پایه مچ دست و پا) و <strong>اتورگولاسیون RP</strong> (بازخورد پمپ و کوفتگی) چارچوب‌های تجربی-مربیگری هستند و نه قوانین قطعی آزمایشگاهی؛ به همین دلیل در اپ با بازه عدم قطعیت (±۶٪) و برچسب راهنما نمایش داده می‌شوند. این ابزار جایگزین مشاوره پزشکی یا متخصص تغذیه بالینی نیست.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="max-w-7xl mx-auto px-4 sm:px-6 mt-8 pt-5 border-t border-gray-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 no-print">
+  <div>FG — مربی هوشمند بدنسازی طبیعی • محاسبات کاملاً محلی در مرورگر (بدون ارسال داده به سرور)</div>
+  <button id="btn-footer-sources" class="text-emerald-700 hover:underline font-semibold">مشاهده فهرست مقالات علمی (PubMed / PMC)</button>
+</footer>
+
+<div id="toast" class="toast">ذخیره شد</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'fitgenesis_v4';
+  const LEGACY_KEY = 'fitgenesis_v3';
+
+  // ==================== DEFAULT MARKET PRICES (Thousand Toman per unit — Early Dey 1405) ====================
+  const DEFAULT_PRICES = {
+    chicken: { label: 'سینه مرغ بدون پوست (کیلو)', price: 680 },
+    egg:     { label: 'تخم‌مرغ (عدد)',             price: 28.5 },
+    rice:    { label: 'برنج ایرانی (کیلو)',        price: 550 },
+    potato:  { label: 'سیب‌زمینی (کیلو)',          price: 125 },
+    oats:    { label: 'جو دوسر پرک (کیلو)',        price: 380 },
+    lentil:  { label: 'عدس/حبوبات (کیلو)',         price: 452 },
+    beef:    { label: 'گوشت گوساله (کیلو)',        price: 1400 },
+    fish:    { label: 'ماهی (کیلو)',               price: 1360 },
+    yogurt:  { label: 'ماست (کیلو)',               price: 270 },
+    pb:      { label: 'کره بادام‌زمینی (کیلو)',    price: 1000 },
+    fruit:   { label: 'موز/خرما (کیلو)',           price: 513 },
+    whey:    { label: 'وی پروتئین (اسکوپ)',        price: 220 }
+  };
+
+  // True nutrient database per 100g raw (or per 1 egg / 1 whey scoop / 1 tbsp olive oil)
+  const FOOD_DB = {
+    chicken: { unit: '100g', kcal: 120, p: 23.0, c: 0.0,  f: 2.6,  fiber: 0.0 },
+    egg:     { unit: '1pc',  kcal: 72,  p: 6.3,  c: 0.4,  f: 5.0,  fiber: 0.0 },
+    eggWhite:{ unit: '1pc',  kcal: 17,  p: 3.6,  c: 0.2,  f: 0.1,  fiber: 0.0 },
+    rice:    { unit: '100g', kcal: 360, p: 7.0,  c: 79.0, f: 0.7,  fiber: 1.3 },
+    potato:  { unit: '100g', kcal: 77,  p: 2.0,  c: 17.5, f: 0.1,  fiber: 2.2 },
+    oats:    { unit: '100g', kcal: 380, p: 13.2, c: 67.0, f: 6.5,  fiber: 10.1 },
+    lentil:  { unit: '100g', kcal: 352, p: 24.6, c: 63.0, f: 1.1,  fiber: 10.7 },
+    beef:    { unit: '100g', kcal: 145, p: 22.0, c: 0.0,  f: 6.0,  fiber: 0.0 },
+    fish:    { unit: '100g', kcal: 148, p: 20.5, c: 0.0,  f: 6.8,  fiber: 0.0 },
+    yogurt:  { unit: '100g', kcal: 63,  p: 5.5,  c: 4.7,  f: 2.0,  fiber: 0.0 },
+    pb:      { unit: '100g', kcal: 588, p: 25.0, c: 20.0, f: 50.0, fiber: 6.0 },
+    fruit:   { unit: '100g', kcal: 95,  p: 1.2,  c: 24.0, f: 0.3,  fiber: 2.8 },
+    whey:    { unit: '1scp', kcal: 120, p: 24.0, c: 3.0,  f: 1.5,  fiber: 0.0 },
+    oliveOil:{ unit: '10g',  kcal: 88,  p: 0.0,  c: 0.0,  f: 10.0, fiber: 0.0 },
+    veg:     { unit: '100g', kcal: 28,  p: 1.5,  c: 5.0,  f: 0.2,  fiber: 3.2 }
+  };
+
+  const MUSCLE_LABELS = {
+    chest: 'سینه',
+    back: 'پشت و زیربغل',
+    shoulders: 'سرشانه',
+    quads: 'چهارسر ران',
+    hamstrings: 'همسترینگ',
+    glutes: 'باسن',
+    biceps: 'جلوبازو',
+    triceps: 'پشت‌بازو',
+    calves: 'ساق پا',
+    core: 'شکم و کر'
+  };
+
+  const defaultProfile = {
+    schemaVersion: 4,
+    gender: 'male',
+    age: 23,
+    height: 178,
+    weight: 72,
+    bfMode: 'slider',
+    bf: 18,
+    bmrModel: 'mifflin', // 'mifflin' | 'katch' | 'cunningham'
+    neck: 38,
+    waist: 84,
+    hip: 96,
+    wrist: 17.5,
+    ankle: 22.5,
+    arm: 34.5,
+    forearm: 28.5,
+    chest: 98.0,
+    shoulders: 116.0,
+    thigh: 55.0,
+    calf: 36.0,
+    measureHistory: [],
+    goal: 'bulk',
+    days: 4,
+    env: 'gym',
+    priority: 'balanced',
+    activity: 1.4,
+    exp: 'new',
+    injBack: false,
+    injShoulder: false,
+    injKnee: false,
+    budget: 20.0,
+    lactose: false,
+    nosupp: false,
+    noRedMeat: false,
+    noChicken: false,
+    mealVariant: 0,
+    activeDayIdx: 0,
+    checkedExercises: {},
+    exerciseLogs: {}, // v4: { exId: [{ weight, reps, rir, isPartial }] }
+    dietPhaseMode: 'normal', // 'normal' | 'refeed_2d' | 'diet_break'
+    preSleepProtein: false,
+    baselineSteps: 8000,
+    workoutTime: '18:00',
+    bedtime: '23:30',
+    creatineStartDate: null,
+    deloadActive: false,
+    sleepToday: 7.5,
+    hooperToday: { sleep: 2, fatigue: 3, stress: 3, doms: 3 },
+    dailyCheckins: [], // [{ date, weight, intakeKcal, steps, sleepHrs, hooper }]
+    sessionFeedback: [], // [{ date, dayIdx, soreness, pump, jointStress }]
+    prices: Object.fromEntries(Object.entries(DEFAULT_PRICES).map(([k, v]) => [k, v.price]))
+  };
+
+  function migrateLogs(logs) {
+    const out = {};
+    if (!logs || typeof logs !== 'object') return out;
+    Object.entries(logs).forEach(([k, val]) => {
+      if (Array.isArray(val)) out[k] = val;
+      else if (val && typeof val === 'object' && ('weight' in val || 'reps' in val)) {
+        out[k] = [{ weight: Number(val.weight) || 0, reps: Number(val.reps) || 0, rir: 2, isPartial: false }];
+      }
+    });
+    return out;
+  }
+
+  let profile = JSON.parse(JSON.stringify(defaultProfile));
+  try {
+    const savedV4 = localStorage.getItem(STORAGE_KEY);
+    const savedV3 = !savedV4 ? localStorage.getItem(LEGACY_KEY) : null;
+    const raw = savedV4 || savedV3;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      profile = {
+        ...defaultProfile,
+        ...parsed,
+        schemaVersion: 4,
+        prices: { ...defaultProfile.prices, ...(parsed.prices || {}) },
+        hooperToday: { ...defaultProfile.hooperToday, ...(parsed.hooperToday || {}) },
+        exerciseLogs: migrateLogs(parsed.exerciseLogs),
+        checkedExercises: parsed.checkedExercises || {},
+        measureHistory: Array.isArray(parsed.measureHistory) ? parsed.measureHistory : [],
+        dailyCheckins: Array.isArray(parsed.dailyCheckins) ? parsed.dailyCheckins : [],
+        sessionFeedback: Array.isArray(parsed.sessionFeedback) ? parsed.sessionFeedback : []
+      };
+      if (savedV3 && !savedV4) localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    }
+  } catch (e) {}
+
+  function saveProfile() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ==================== MODULE 1 & 2: DYNAMIC ENERGY BALANCE & MACROS ====================
+  function computeNavyBF(p) {
+    const h = Math.max(140, Number(p.height) || 175);
+    const neck = Math.max(25, Number(p.neck) || 38);
+    const waist = Math.max(55, Number(p.waist) || 84);
+    const hip = Math.max(70, Number(p.hip) || 96);
+    let bf;
+    if (p.gender === 'male') {
+      const diff = Math.max(10, waist - neck);
+      bf = 495 / (1.0324 - 0.19077 * Math.log10(diff) + 0.15456 * Math.log10(h)) - 450;
+    } else {
+      const diff = Math.max(20, waist + hip - neck);
+      bf = 495 / (1.29579 - 0.35004 * Math.log10(diff) + 0.22100 * Math.log10(h)) - 450;
+    }
+    return Math.max(6, Math.min(48, Number(bf.toFixed(1))));
+  }
+
+  function isInCreatineWindow(p) {
+    if (!p.creatineStartDate) return false;
+    const diffDays = (Date.now() - new Date(p.creatineStartDate).getTime()) / 86400000;
+    return diffDays >= 0 && diffDays <= 14;
+  }
+
+  function computeDynamicTDEE(p, predictedTDEE) {
+    const list = (p.dailyCheckins || []).filter(c => c.weight > 0);
+    if (list.length === 0) {
+      return { hasDynamic: false, emaNow: p.weight, emaDeltaWk: 0, observedTDEE: predictedTDEE, avgSteps: p.baselineSteps, residualPct: 0, count: 0 };
+    }
+    // Compute 7-day EMA (alpha = 0.25)
+    let ema = list[0].weight;
+    const emaSeries = [ema];
+    for (let i = 1; i < list.length; i++) {
+      ema = 0.25 * list[i].weight + 0.75 * ema;
+      emaSeries.push(ema);
+    }
+    const emaNow = Number(emaSeries[emaSeries.length - 1].toFixed(2));
+    const recentSteps = list.slice(-7).filter(x => x.steps > 0);
+    const avgSteps = recentSteps.length ? Math.round(recentSteps.reduce((s, x) => s + x.steps, 0) / recentSteps.length) : p.baselineSteps;
+
+    if (list.length < 7) {
+      return { hasDynamic: false, emaNow, emaDeltaWk: 0, observedTDEE: predictedTDEE, avgSteps, residualPct: 0, count: list.length };
+    }
+    const prevIdx = Math.max(0, emaSeries.length - 7);
+    const emaDeltaWk = Number((emaNow - emaSeries[prevIdx]).toFixed(2));
+    const kcalLogs = list.slice(-7).filter(x => x.intakeKcal > 0);
+    if (kcalLogs.length < 4 || isInCreatineWindow(p) || p.dietPhaseMode !== 'normal') {
+      return { hasDynamic: false, emaNow, emaDeltaWk, observedTDEE: predictedTDEE, avgSteps, residualPct: 0, count: list.length };
+    }
+    const avgIntake = kcalLogs.reduce((s, x) => s + x.intakeKcal, 0) / kcalLogs.length;
+    const rawObserved = avgIntake - (emaDeltaWk * 7700) / 7;
+    // Clamp adjustment gently relative to predicted TDEE
+    const clamped = Math.round(Math.max(predictedTDEE * 0.78, Math.min(predictedTDEE * 1.25, rawObserved)));
+    const residualPct = Number((((clamped - predictedTDEE) / predictedTDEE) * 100).toFixed(1));
+    return { hasDynamic: true, emaNow, emaDeltaWk, observedTDEE: clamped, avgSteps, residualPct, count: list.length };
+  }
+
+  function computeMetrics(p) {
+    const h = Math.max(140, Math.min(220, Number(p.height) || 175));
+    const w = Math.max(40, Math.min(180, Number(p.weight) || 70));
+    const age = Math.max(15, Math.min(75, Number(p.age) || 23));
+    const bf = p.bfMode === 'navy' ? computeNavyBF(p) : Math.max(6, Math.min(45, Number(p.bf) || 18));
+    const wrist = Math.max(13, Math.min(24, Number(p.wrist) || 17.5));
+    const ankle = Math.max(17, Math.min(32, Number(p.ankle) || 22.5));
+    const lbm = w * (1 - bf / 100);
+
+    // BMR model selection
+    let bmr;
+    if (p.bmrModel === 'katch') bmr = 370 + 21.6 * lbm;
+    else if (p.bmrModel === 'cunningham') bmr = 500 + 22 * lbm;
+    else bmr = p.gender === 'male' ? (10 * w + 6.25 * h - 5 * age + 5) : (10 * w + 6.25 * h - 5 * age - 161);
+
+    const predictedTDEE = Math.round(bmr * Number(p.activity));
+    const dyn = computeDynamicTDEE(p, predictedTDEE);
+    const activeTDEE = dyn.hasDynamic ? dyn.observedTDEE : predictedTDEE;
+
+    // Percentage-based surplus/deficit by training age & BF% (Helms 2014/2023, Iraki 2019, Garthe 2011/2013)
+    let ratePct = 0;
+    let goalLabel = 'ریکامپ (تعادل تا -۵٪)';
+    let weeklyRateText = 'ثبات وزن + کاهش کمر';
+
+    if (p.goal === 'bulk') {
+      if (p.exp === 'new') { ratePct = 0.12; weeklyRateText = '+۰.۳۵ تا ۰.۵٪ وزن/هفته'; }
+      else if (p.exp === 'novice') { ratePct = 0.09; weeklyRateText = '+۰.۲۵ تا ۰.۳۵٪ وزن/هفته'; }
+      else { ratePct = 0.06; weeklyRateText = '+۰.۱۵ تا ۰.۲۵٪ وزن/هفته'; }
+      goalLabel = `مازاد +${Math.round(ratePct * 100)}% (حجم خشک علمی)`;
+    } else if (p.goal === 'cut') {
+      const isLean = p.gender === 'male' ? bf <= 15 : bf <= 23;
+      if (p.dietPhaseMode === 'diet_break') {
+        ratePct = 0;
+        goalLabel = 'استراحت رژیم (نگهداری ۱–۲ هفته)';
+        weeklyRateText = '۰٪ (ثبات وزن برای ریکاوری اشتها)';
+      } else if (p.dietPhaseMode === 'refeed_2d') {
+        ratePct = 0;
+        goalLabel = 'روز ریفید کربوهیدرات (۲ روز/هفته)';
+        weeklyRateText = 'نگهداری در روز ریفید + کات ۵ روزه';
+      } else {
+        ratePct = isLean ? -0.17 : -0.22;
+        goalLabel = `کسری ${Math.round(Math.abs(ratePct) * 100)}% (${isLean ? 'کات محافظ عضله' : 'کات استاندارد'})`;
+        weeklyRateText = isLean ? '-۰.۵ تا -۰.۷٪ وزن/هفته' : '-۰.۷ تا -۱.۰٪ وزن/هفته';
+      }
+    } else {
+      ratePct = -0.05;
+      goalLabel = 'ریکامپ (-۵٪ • پروتئین بالا)';
+    }
+
+    const targetKcal = Math.max(1350, Math.round(activeTDEE * (1 + ratePct)));
+
+    // Precision Protein (Morton 2018 + Helms 2014 FFM scaling + high-BF guard)
+    const highBF = p.gender === 'male' ? bf > 30 : bf > 38;
+    let protG;
+    let protRuleLabel = '';
+    if (p.goal === 'cut') {
+      const leanFactor = p.gender === 'male' ? Math.max(0, Math.min(1, (20 - bf) / 10)) : Math.max(0, Math.min(1, (28 - bf) / 10));
+      const ffmMult = 2.3 + leanFactor * 0.7; // 2.3 to 3.0 g/kg FFM
+      protG = Math.round(lbm * ffmMult);
+      protRuleLabel = `(${ffmMult.toFixed(1)}g/kg FFM)`;
+    } else if (p.goal === 'recomp') {
+      protG = Math.round(highBF ? lbm * 2.4 : w * 2.1);
+      protRuleLabel = highBF ? '(2.4g/kg FFM)' : '(2.1g/kg)';
+    } else {
+      protG = Math.round(highBF ? lbm * 2.1 : w * 1.9);
+      protRuleLabel = highBF ? '(2.1g/kg FFM)' : '(1.9g/kg)';
+    }
+
+    // Hard Fat Floor (Whittaker & Wu 2021 / Iraki 2019: max(0.5 g/kg, 20% kcal))
+    const fatMinG = Math.round(Math.max(0.5 * w, (0.20 * targetKcal) / 9));
+    const fatDefaultG = Math.round(Math.max(fatMinG, Math.min(1.0 * w, (0.25 * targetKcal) / 9)));
+    const fatG = (p.goal === 'cut' && p.dietPhaseMode === 'normal') ? Math.max(fatMinG, Math.round((0.22 * targetKcal) / 9)) : fatDefaultG;
+
+    // Residual Carbs + Performance Warning
+    const carbG = Math.max(60, Math.round((targetKcal - protG * 4 - fatG * 9) / 4));
+    const carbPerKg = Number((carbG / w).toFixed(1));
+    const lowCarbWarning = p.goal === 'cut' && p.dietPhaseMode === 'normal' && carbPerKg < 2.2;
+
+    // Scaled Fiber Target (ADA: 14g/1000 kcal, clamped 20–50g)
+    const fiberG = Math.min(50, Math.max(20, Math.round(14 * (targetKcal / 1000))));
+
+    // Genetic Potential (Casey Butt + ±6% uncertainty band + Kouri FFMI with BF gate)
+    const H_in = h / 2.54;
+    const W_in = wrist / 2.54;
+    const A_in = ankle / 2.54;
+    const targetBF = p.gender === 'male' ? 10 : 18;
+    let maxWeightLbs = Math.pow(H_in, 1.5) * (Math.sqrt(W_in) / 22.667 + Math.sqrt(A_in) / 17.0104) * (targetBF / 224 + 1);
+    if (p.gender === 'female') maxWeightLbs *= 0.82;
+    const maxWeight10Kg = maxWeightLbs * 0.453592;
+    const maxLbmKg = maxWeight10Kg * (1 - targetBF / 100);
+    const maxWeight12Kg = maxLbmKg / (1 - (p.gender === 'male' ? 0.12 : 0.20));
+
+    const hM = h / 100;
+    const ffmi = (lbm / (hM * hM)) + 6.1 * (1.8 - hM);
+    const bfErr = p.bfMode === 'navy' ? 3.5 : 3.0;
+    const ffmiErr = Number(((w * (bfErr / 100)) / (hM * hM)).toFixed(1));
+    const maxFfmi = p.gender === 'male' ? 25.0 : 21.5;
+    const ffmiEligible = p.gender === 'male' ? bf <= 15 : bf <= 23;
+
+    const ratio = h / wrist;
+    let frame = 'متوسط';
+    if (p.gender === 'male') {
+      if (ratio < 9.6) frame = 'درشت‌استخوان';
+      else if (ratio > 10.4) frame = 'ظریف‌استخوان';
+    } else {
+      if (ratio < 10.1) frame = 'درشت‌استخوان';
+      else if (ratio > 11.0) frame = 'ظریف‌استخوان';
+    }
+
+    const scaleF = p.gender === 'male' ? 1 : 0.86;
+    const measurements = [
+      { label: 'دور بازو', val: ((1.1709 * W_in + 0.1350 * H_in) * 2.54 * scaleF).toFixed(1) },
+      { label: 'دور سینه', val: ((1.6817 * W_in + 1.3759 * A_in + 0.3314 * H_in) * 2.54 * scaleF).toFixed(1) },
+      { label: 'دور ران',  val: ((1.4737 * A_in + 0.1918 * H_in) * 2.54 * scaleF).toFixed(1) },
+      { label: 'دور ساق',  val: ((0.9812 * A_in + 0.1250 * H_in) * 2.54 * scaleF).toFixed(1) },
+      { label: 'دور ساعد', val: ((0.9626 * W_in + 0.0989 * H_in) * 2.54 * scaleF).toFixed(1) },
+      { label: 'دور گردن', val: ((1.1875 * W_in + 0.1301 * H_in) * 2.54 * scaleF).toFixed(1) }
+    ];
+
+    const remainingGain = Math.max(1.5, maxLbmKg - lbm);
+    const yr1Rate = p.gender === 'male' ? 9.0 : 4.5;
+    const expScale = p.exp === 'new' ? 1.0 : (p.exp === 'novice' ? 0.65 : 0.4);
+    const g1 = Math.min(remainingGain * 0.45, yr1Rate * expScale);
+    const g2 = Math.min((remainingGain - g1) * 0.42, g1 * 0.52);
+    const g3 = Math.min((remainingGain - g1 - g2) * 0.4, g2 * 0.55);
+    const g4 = Math.min((remainingGain - g1 - g2 - g3) * 0.38, g3 * 0.55);
+
+    const growthSeries = [
+      Number(lbm.toFixed(1)),
+      Number((lbm + g1).toFixed(1)),
+      Number((lbm + g1 + g2).toFixed(1)),
+      Number((lbm + g1 + g2 + g3).toFixed(1)),
+      Number((lbm + g1 + g2 + g3 + g4).toFixed(1))
+    ];
+
+    let tier = 'mid';
+    if (p.budget <= 16) tier = 'eco';
+    else if (p.budget >= 28) tier = 'pro';
+
+    return {
+      bf, bmr, predictedTDEE, tdee: activeTDEE, dyn, targetKcal, goalLabel, weeklyRateText,
+      lbm, protG, protRuleLabel, fatG, fatMinG, carbG, carbPerKg, lowCarbWarning, fiberG,
+      maxWeight10Kg, maxWeight12Kg, maxLbmKg,
+      maxLbmLow: (maxLbmKg * 0.94).toFixed(1),
+      maxLbmHigh: (maxLbmKg * 1.06).toFixed(1),
+      remainingGain: Math.max(0, maxLbmKg - lbm),
+      pctPotential: Math.min(100, Math.round((lbm / maxLbmKg) * 100)),
+      ffmi, ffmiErr, maxFfmi, ffmiEligible, frame, measurements, growthSeries,
+      waterL: (w * 0.04 + 0.4).toFixed(1),
+      tier
+    };
+  }
+
+  // ==================== MODULE 3 & 4: HYPERTROPHY PROGRAMMING, FRACTIONAL VOLUME & READINESS ====================
+  function computeReadiness(p) {
+    const h = p.hooperToday || { sleep: 2, fatigue: 3, stress: 3, doms: 3 };
+    const hi = Number(h.sleep) + Number(h.fatigue) + Number(h.stress) + Number(h.doms);
+    const sleepNow = Number(p.sleepToday) || 7.5;
+
+    // 3-day rolling sleep average
+    const recentSleeps = (p.dailyCheckins || []).slice(-2).map(x => Number(x.sleepHrs)).filter(x => x > 0);
+    recentSleeps.push(sleepNow);
+    const avgSleep3d = Number((recentSleeps.reduce((a, b) => a + b, 0) / recentSleeps.length).toFixed(1));
+
+    // 14-day rolling Hooper baseline if >= 7 entries
+    const hiHist = (p.dailyCheckins || []).slice(-14).map(x => x.hooper ? (x.hooper.sleep + x.hooper.fatigue + x.hooper.stress + x.hooper.doms) : null).filter(Boolean);
+    let status = 'green';
+    let msg = '';
+    if (hiHist.length >= 7) {
+      const mean = hiHist.reduce((a, b) => a + b, 0) / hiHist.length;
+      const sd = Math.max(1.5, Math.sqrt(hiHist.reduce((s, x) => s + Math.pow(x - mean, 2), 0) / hiHist.length));
+      if (hi > mean + 1.5 * sd) status = 'red';
+      else if (hi > mean + 1.0 * sd) status = 'yellow';
+    } else {
+      if (hi >= 20) status = 'red';
+      else if (hi >= 15) status = 'yellow';
+    }
+
+    if (sleepNow < 5.0) {
+      status = 'red';
+      msg = 'هشدار کم‌خوابی حاد (زیر ۵ ساعت — Lamon 2021): سنتز پروتئین عضله تا ۱۸٪ افت می‌کند. پیشنهاد: کاهش ~۳۰٪ ست‌های امروز، افزایش RIR به ۳ و به تعویق انداختن رکوردگیری.';
+    } else if (avgSleep3d < 6.0) {
+      if (status === 'green') status = 'yellow';
+      msg = `بدهی خواب متوالی (میانگین ۳ روز: ${avgSleep3d} ساعت — Knowles 2018): توان حرکات چندمفصلی سنگین افت می‌کند. وزنه حرکات اصلی را ۵ تا ۱۰٪ کم کنید و با کافئین اضافه جبران نکنید.`;
+    } else if (status === 'red') {
+      msg = `شاخص هوپر بالا (${hi} از ۲۸): نشانه‌های خستگی سیستمیک دیده می‌شود. فعال‌سازی «هفته دیلود فعال» (۵۰٪ ست‌ها و RIR 3–4) پیشنهاد می‌شود.`;
+    } else if (status === 'yellow') {
+      msg = `آمادگی متوسط (Hooper: ${hi} از ۲۸): امروز حجم تمرینی اضافه نکنید و روی کیفیت اجرا تمرکز کنید.`;
+    }
+
+    return { hi, sleepNow, avgSleep3d, status, msg };
+  }
+
+  function adaptExercise(ex, p) {
+    let out = { ...ex };
+    if (p.goal === 'cut' && out.setsNum >= 4) out.setsNum = 3;
+
+    // Injury substitutions
+    if (p.injBack && out.tags && out.tags.includes('axial_back')) {
+      if (out.primaryMuscles.includes('hamstrings')) {
+        out.name = 'پشت‌پا دستگاه نشسته یا هیپ تراست (ایمن برای کمر)';
+        out.en = 'Seated Leg Curl / Hip Thrust';
+        out.lengthBias = 'lengthened';
+        out.tip = 'بدون فشار عمودی روی مهره‌های کمری + کشش عالی همسترینگ.';
+        out.swapped = true;
+      } else if (out.primaryMuscles.includes('quads')) {
+        out.name = 'پرس پا دستگاه کنترل‌شده یا بلت اسکوات (ایمن کمر)';
+        out.en = 'Leg Press / Belt Squat';
+        out.tip = 'کمر کاملاً چسبیده به پشتی دستگاه بماند و لگن بلند نشود.';
+        out.swapped = true;
+      } else {
+        out.name = 'زیربغل سینه روی میز (Chest-Supported Row)';
+        out.en = 'Chest-Supported Row';
+        out.tip = 'سینه روی نیمکت شیب‌دار تکیه دارد تا هیچ فشاری به کمر نیاید.';
+        out.swapped = true;
+      }
+    }
+
+    if (p.injShoulder && out.tags && out.tags.includes('shoulder_risk')) {
+      out.name = out.primaryMuscles.includes('shoulders')
+        ? 'پرس سرشانه لندماین یا دمبل دست خنثی (ایمن برای شانه)'
+        : 'پرس سینه دمبل دست خنثی شیب کم (ایمن برای شانه)';
+      out.en = 'Neutral-Grip Press';
+      out.tip = 'کف دست‌ها روبه‌روی هم باشد تا فضای مفصل شانه باز بماند.';
+      out.swapped = true;
+    }
+
+    if (p.injKnee && out.tags && out.tags.includes('knee_load')) {
+      out.name = 'هیپ تراست + ددلیفت رومانیایی دمبل (فشار کم روی زانو)';
+      out.en = 'Hip Thrust / RDL';
+      out.tip = 'تمرکز روی حرکت لگن بدون خم شدن شدید زانو زیر بار سنگین.';
+      out.swapped = true;
+    }
+
+    // Priority bonus volume
+    const prioMap = {
+      chest_delt: ['chest', 'shoulders'],
+      back: ['back'],
+      legs: ['quads', 'hamstrings', 'glutes', 'calves'],
+      arms: ['biceps', 'triceps']
+    };
+    if (p.priority !== 'balanced' && prioMap[p.priority]) {
+      if (prioMap[p.priority].some(k => out.primaryMuscles.includes(k))) {
+        out.setsNum = Math.min(5, out.setsNum + 1);
+        out.priorityBoost = true;
+      }
+    }
+
+    // Reactive Active Deload (Bell 2023 + Coleman 2024: 50% sets, RIR 3-4, NOT total cessation)
+    if (p.deloadActive) {
+      out.setsNum = Math.max(1, Math.round(out.setsNum * 0.5));
+      out.targetRirMin = 3;
+      out.targetRirMax = 4;
+      out.rir = 'RIR 3-4';
+    } else {
+      out.rir = out.targetRirMin === out.targetRirMax ? `RIR ${out.targetRirMin}` : `RIR ${out.targetRirMin}-${out.targetRirMax}`;
+    }
+
+    return out;
+  }
+
+  function getWorkoutPlan(p) {
+    const isHome = p.env === 'home';
+    const d = Number(p.days);
+    let raw;
+
+    if (d === 3) {
+      raw = {
+        title: 'برنامه ۳ روزه فول‌بادی (Full Body A/B/C)',
+        desc: 'شنبه، دوشنبه، چهارشنبه — توزیع ایده‌آل حجم و ریکاوری با حرکات کششی اثبات‌شده',
+        days: [
+          {
+            name: 'روز ۱ — فول‌بادی A',
+            exercises: [
+              { id: 'fb1_sq', name: isHome ? 'اسکوات گابلت دمبل' : 'اسکوات هالتر یا پرس پا', en: 'Squat / Leg Press', primaryMuscles: ['quads', 'glutes'], secondaryMuscles: ['core'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 6, maxRep: 10, restSec: 150, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['axial_back', 'knee_load'], tip: 'فرود آهسته ۳ ثانیه‌ای تا عمق کامل و مکث کوتاه در پایین.' },
+              { id: 'fb1_bp', name: 'پرس سینه دمبل تخت', en: 'Flat DB Press', primaryMuscles: ['chest'], secondaryMuscles: ['triceps', 'shoulders'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['shoulder_risk'], tip: 'کشش عمیق در پایین سینه بدون ضربه زدن.' },
+              { id: 'fb1_lat', name: isHome ? 'زیربغل دمبل تک‌خم' : 'لت سیم‌کش دست باز', en: 'Lat Pulldown / Row', primaryMuscles: ['back'], secondaryMuscles: ['biceps'], type: 'compound_machine', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-1-1-0', tags: [], tip: 'کشش کامل زیربغل در بالای حرکت.' },
+              { id: 'fb1_lr', name: 'نشر جانب سیم‌کش یا دمبل', en: 'Lateral Raise', primaryMuscles: ['shoulders'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 12, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-0-1-1', tags: [], tip: 'بدون پرتاب کمر؛ سیم‌کش از پشت بدن کشش بهتری می‌دهد.' },
+              { id: 'fb1_tri', name: isHome ? 'پشت‌بازو دمبل بالای سر' : 'پشت‌بازو سیم‌کش بالای سر', en: 'Overhead Tricep Ext', primaryMuscles: ['triceps'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 14, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-0', tags: [], tip: 'Maeo 2023: رشد ۱.۵ برابری سر دراز پشت‌بازو نسبت به حالت خنثی.' }
+            ]
+          },
+          {
+            name: 'روز ۲ — فول‌بادی B',
+            exercises: [
+              { id: 'fb2_rdl', name: 'ددلیفت رومانیایی دمبل/هالتر', en: 'Romanian Deadlift', primaryMuscles: ['hamstrings', 'glutes'], secondaryMuscles: ['back'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 6, maxRep: 10, restSec: 150, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['axial_back'], tip: 'لگن را عقب بدهید تا کشش عمیق پشت ران حس شود.' },
+              { id: 'fb2_inc', name: 'پرس بالاسینه دمبل (شیب ۳۰ درجه)', en: 'Incline DB Press', primaryMuscles: ['chest'], secondaryMuscles: ['shoulders', 'triceps'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['shoulder_risk'], tip: 'آرنج‌ها زاویه ۴۵ درجه نسبت به تنه داشته باشند.' },
+              { id: 'fb2_row', name: isHome ? 'زیربغل دمبل خم جفت' : 'قایقی سیم‌کش نشسته', en: 'Seated Cable Row', primaryMuscles: ['back'], secondaryMuscles: ['biceps'], type: 'compound_machine', lengthBias: 'mid', setsNum: 3, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-0-1-1', tags: ['axial_back'], tip: 'کتف‌ها را کامل جمع کنید.' },
+              { id: 'fb2_ext', name: isHome ? 'لانگز دمبل' : 'جلوپا دستگاه (پشتی عقب)', en: 'Leg Extension', primaryMuscles: ['quads'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-1', tags: ['knee_load'], tip: 'عقب دادن پشتی صندلی باعث کشش بیشتر راست رانی می‌شود.' },
+              { id: 'fb2_bic', name: 'جلوبازو دمبل شیب‌دار / بیزین سیم‌کش', en: 'Incline / Bayesian Curl', primaryMuscles: ['biceps'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 14, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-0', tags: [], tip: 'بازو عقب‌تر از تنه برای کشش کامل سر دراز جلوبازو.' }
+            ]
+          },
+          {
+            name: 'روز ۳ — فول‌بادی C',
+            exercises: [
+              { id: 'fb3_bss', name: 'اسکوات بلغاری دمبل', en: 'Bulgarian Split Squat', primaryMuscles: ['quads', 'glutes'], secondaryMuscles: ['hamstrings'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 10, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['knee_load'], tip: 'عالی برای تعادل و رفع عدم تقارن پاها.' },
+              { id: 'fb3_lc', name: isHome ? 'هیپ تراست دمبل' : 'پشت‌پا دستگاه نشسته', en: 'Seated Leg Curl', primaryMuscles: ['hamstrings'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 14, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-1', tags: [], tip: 'Maeo 2021: رشد ۱۴٪ همسترینگ در مقابل ۹٪ حالت خوابیده.' },
+              { id: 'fb3_fly', name: isHome ? 'فلای سینه دمبل' : 'پک‌دک / کراس‌اور سینه', en: 'Pec Deck / Cable Fly', primaryMuscles: ['chest'], secondaryMuscles: ['shoulders'], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-0', tags: [], tip: 'کشش عمیق و انقباض کنترل‌شده.' },
+              { id: 'fb3_fp', name: 'فیس‌پول (سیم‌کش یا کش)', en: 'Face Pull', primaryMuscles: ['shoulders'], secondaryMuscles: ['back'], type: 'isolation', lengthBias: 'shortened', setsNum: 3, minRep: 12, maxRep: 18, restSec: 75, targetRirMin: 1, targetRirMax: 2, tempo: '2-0-1-1', tags: [], tip: 'محافظ اصلی مفصل شانه و دلتوئید خلفی.' },
+              { id: 'fb3_calf', name: 'ساق پا ایستاده (زانو صاف) + پلانک', en: 'Standing Calf Raise + Core', primaryMuscles: ['calves', 'core'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-2-1-0', tags: [], tip: 'Kinoshita 2023: ساق ایستاده رشد بسیار بیشتری در دوقلو نسبت به نشسته دارد.' }
+            ]
+          }
+        ]
+      };
+    } else if (d === 4) {
+      raw = {
+        title: 'برنامه ۴ روزه بالاتنه / پایین‌تنه (Upper / Lower)',
+        desc: 'شنبه (بالاتنه A)، یکشنبه (پایین‌تنه A)، سه‌شنبه (بالاتنه B)، چهارشنبه (پایین‌تنه B) — بهینه‌شده برای کشش و حجم کسری',
+        days: [
+          {
+            name: 'روز ۱ — بالاتنه A',
+            exercises: [
+              { id: 'ul1_bp', name: 'پرس سینه دمبل یا هالتر تخت', en: 'Bench / DB Press', primaryMuscles: ['chest'], secondaryMuscles: ['triceps', 'shoulders'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 4, minRep: 6, maxRep: 10, restSec: 150, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['shoulder_risk'], tip: 'مکث کنترل‌شده در پایین سینه و پرس پرقدرت.' },
+              { id: 'ul1_row', name: isHome ? 'زیربغل دمبل خم' : 'زیربغل قایقی سیم‌کش', en: 'Seated Cable Row', primaryMuscles: ['back'], secondaryMuscles: ['biceps'], type: 'compound_machine', lengthBias: 'lengthened', setsNum: 4, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-1-1-1', tags: ['axial_back'], tip: 'اجازه دهید کتف‌ها جلو کشیده شوند و سپس کامل جمع کنید.' },
+              { id: 'ul1_ohp', name: 'پرس سرشانه دمبل نشسته', en: 'DB Shoulder Press', primaryMuscles: ['shoulders'], secondaryMuscles: ['triceps'], type: 'compound_axial', lengthBias: 'mid', setsNum: 3, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-0-1-0', tags: ['shoulder_risk'], tip: 'کمر را بیش از حد قوس ندهید.' },
+              { id: 'ul1_lat', name: isHome ? 'بارفیکس یا کش لت' : 'لت سیم‌کش دست جمع', en: 'Close-Grip Pulldown', primaryMuscles: ['back'], secondaryMuscles: ['biceps'], type: 'compound_machine', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-1-1-0', tags: [], tip: 'کشش کامل زیربغل در بالای حرکت.' },
+              { id: 'ul1_tri', name: 'پشت‌بازو سیم‌کش بالای سر', en: 'Overhead Cable Tricep Ext', primaryMuscles: ['triceps'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 14, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-0', tags: [], tip: 'Maeo 2023: بیشترین رشد سر دراز و کل پشت‌بازو.' },
+              { id: 'ul1_bic', name: 'جلوبازو دمبل شیب‌دار / بیزین', en: 'Incline / Bayesian Curl', primaryMuscles: ['biceps'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 14, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-0', tags: [], tip: 'کشش کامل در پایین بدون تاب خوردن شانه.' }
+            ]
+          },
+          {
+            name: 'روز ۲ — پایین‌تنه A',
+            exercises: [
+              { id: 'ul2_sq', name: isHome ? 'اسکوات گابلت سنگین' : 'اسکوات هالتر یا پرس پا', en: 'Squat / Leg Press', primaryMuscles: ['quads', 'glutes'], secondaryMuscles: ['core'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 4, minRep: 6, maxRep: 10, restSec: 180, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['axial_back', 'knee_load'], tip: 'عمق کامل و استراحت کافی ۲.۵ تا ۳ دقیقه برای حفظ کیفیت ست‌ها.' },
+              { id: 'ul2_rdl', name: 'ددلیفت رومانیایی دمبل/هالتر', en: 'Romanian Deadlift', primaryMuscles: ['hamstrings', 'glutes'], secondaryMuscles: ['back'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 10, restSec: 150, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['axial_back'], tip: 'دمبل‌ها چسبیده به ران؛ توقف در اوج کشش.' },
+              { id: 'ul2_ext', name: isHome ? 'لانگز معکوس دمبل' : 'جلوپا دستگاه', en: 'Leg Extension', primaryMuscles: ['quads'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-1', tags: ['knee_load'], tip: 'دامنه کامل و کنترل‌شده.' },
+              { id: 'ul2_calf', name: 'ساق پا ایستاده (زانو صاف) + زیرشکم', en: 'Standing Calf + Core', primaryMuscles: ['calves', 'core'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-2-1-0', tags: [], tip: '۲ ثانیه مکث در کشش پایین ساق.' }
+            ]
+          },
+          {
+            name: 'روز ۳ — بالاتنه B',
+            exercises: [
+              { id: 'ul3_inc', name: 'پرس بالاسینه دمبل (شیب ۳۰ درجه)', en: 'Incline DB Press', primaryMuscles: ['chest'], secondaryMuscles: ['shoulders', 'triceps'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 4, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['shoulder_risk'], tip: 'بهترین حرکت برای بخش بالایی سینه.' },
+              { id: 'ul3_lat', name: isHome ? 'زیربغل تک‌خم دمبل' : 'لت سیم‌کش دست باز', en: 'Wide Lat Pulldown', primaryMuscles: ['back'], secondaryMuscles: ['biceps'], type: 'compound_machine', lengthBias: 'lengthened', setsNum: 4, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-1-1-0', tags: [], tip: 'فشار کامل روی پهنای پشت.' },
+              { id: 'ul3_lr', name: 'نشر جانب سیم‌کش یا دمبل', en: 'Lateral Raise', primaryMuscles: ['shoulders'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 12, maxRep: 16, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-0-1-1', tags: [], tip: 'فرم تمیز و قابل ارتقا با تکرار نیمه‌کششی در انتهای ست آخر.' },
+              { id: 'ul3_fp', name: 'فیس‌پول یا نشر خم دمبل', en: 'Face Pull / Rear Delt', primaryMuscles: ['shoulders'], secondaryMuscles: ['back'], type: 'isolation', lengthBias: 'shortened', setsNum: 3, minRep: 12, maxRep: 18, restSec: 75, targetRirMin: 1, targetRirMax: 2, tempo: '2-0-1-1', tags: [], tip: 'سلامت شانه و فرم پشت.' },
+              { id: 'ul3_arm', name: 'جلوبازو چکشی + پشت‌بازو طناب', en: 'Hammer Curl + Pushdown', primaryMuscles: ['biceps', 'triceps'], secondaryMuscles: [], type: 'isolation', lengthBias: 'mid', setsNum: 3, minRep: 10, maxRep: 14, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-0-1-0', tags: [], tip: 'تقویت براکیالیس/ساعد و سر جانبی پشت‌بازو.' }
+            ]
+          },
+          {
+            name: 'روز ۴ — پایین‌تنه B',
+            exercises: [
+              { id: 'ul4_lc', name: isHome ? 'هیپ تراست دمبل' : 'پشت‌پا دستگاه نشسته', en: 'Seated Leg Curl', primaryMuscles: ['hamstrings'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 10, maxRep: 14, restSec: 90, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-1', tags: [], tip: 'Maeo 2021: حالت نشسته همسترینگ را در طول کشیده‌تر تمرین می‌دهد.' },
+              { id: 'ul4_bss', name: 'اسکوات بلغاری دمبل', en: 'Bulgarian Split Squat', primaryMuscles: ['quads', 'glutes'], secondaryMuscles: ['hamstrings'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 10, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['knee_load'], tip: 'تنه کمی متمایل به جلو برای درگیری عالی باسن و ران.' },
+              { id: 'ul4_lp', name: isHome ? 'اسکوات سومو دمبل' : 'پرس پا (پنجه بالا)', en: 'High-Foot Leg Press', primaryMuscles: ['glutes', 'quads'], secondaryMuscles: ['hamstrings'], type: 'compound_machine', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: [], tip: 'زانوها در بالا قفل نشوند.' },
+              { id: 'ul4_calf', name: 'ساق پا ایستاده + کرانچ سیم‌کش', en: 'Standing Calf + Cable Crunch', primaryMuscles: ['calves', 'core'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-2-1-0', tags: [], tip: 'انقباض کامل شکم و مکث در پایین ساق.' }
+            ]
+          }
+        ]
+      };
+    } else {
+      raw = {
+        title: 'برنامه ۵ روزه تلفیقی (Upper / Lower + PPL)',
+        desc: 'حجم تمرینی بالا و تفکیک عالی؛ نیازمند خواب ۷.۵+ ساعت و پایش شاخص هوپر',
+        days: [
+          {
+            name: 'روز ۱ — بالاتنه (Upper)',
+            exercises: [
+              { id: 'p5_1_bp', name: 'پرس سینه دمبل تخت', en: 'Flat DB Press', primaryMuscles: ['chest'], secondaryMuscles: ['triceps', 'shoulders'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 4, minRep: 6, maxRep: 10, restSec: 150, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['shoulder_risk'], tip: 'حرکت اصلی قدرتی سینه.' },
+              { id: 'p5_1_rw', name: isHome ? 'زیربغل دمبل خم' : 'قایقی سیم‌کش', en: 'Seated Row', primaryMuscles: ['back'], secondaryMuscles: ['biceps'], type: 'compound_machine', lengthBias: 'lengthened', setsNum: 4, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-1-1-1', tags: ['axial_back'], tip: 'کشش و مکث در انقباض.' },
+              { id: 'p5_1_sh', name: 'پرس سرشانه دمبل', en: 'DB Shoulder Press', primaryMuscles: ['shoulders'], secondaryMuscles: ['triceps'], type: 'compound_axial', lengthBias: 'mid', setsNum: 3, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-0-1-0', tags: ['shoulder_risk'], tip: 'کنترل در مسیر پایین.' },
+              { id: 'p5_1_lr', name: 'نشر جانب سیم‌کش', en: 'Cable Lateral Raise', primaryMuscles: ['shoulders'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 12, maxRep: 16, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-0-1-1', tags: [], tip: 'فرم تمیز.' }
+            ]
+          },
+          {
+            name: 'روز ۲ — پایین‌تنه (Lower A)',
+            exercises: [
+              { id: 'p5_2_sq', name: isHome ? 'اسکوات گابلت' : 'اسکوات هالتر یا هاک', en: 'Squat / Hack Squat', primaryMuscles: ['quads', 'glutes'], secondaryMuscles: ['core'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 4, minRep: 6, maxRep: 10, restSec: 180, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['axial_back', 'knee_load'], tip: 'کنترل کامل در عمق.' },
+              { id: 'p5_2_rdl', name: 'ددلیفت رومانیایی', en: 'RDL', primaryMuscles: ['hamstrings', 'glutes'], secondaryMuscles: ['back'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 6, maxRep: 10, restSec: 150, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['axial_back'], tip: 'کمر صاف.' },
+              { id: 'p5_2_ex', name: isHome ? 'لانگز' : 'جلوپا دستگاه', en: 'Leg Extension', primaryMuscles: ['quads'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-1', tags: ['knee_load'], tip: 'سوزش کنترل‌شده.' },
+              { id: 'p5_2_cf', name: 'ساق ایستاده (زانو صاف) + پلانک', en: 'Standing Calf + Core', primaryMuscles: ['calves', 'core'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-2-1-0', tags: [], tip: 'مکث ۲ ثانیه‌ای در کشش پایین.' }
+            ]
+          },
+          {
+            name: 'روز ۳ — پوش (Push)',
+            exercises: [
+              { id: 'p5_3_inc', name: 'پرس بالاسینه دمبل', en: 'Incline DB Press', primaryMuscles: ['chest'], secondaryMuscles: ['shoulders', 'triceps'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 4, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['shoulder_risk'], tip: 'شیب ۳۰ درجه.' },
+              { id: 'p5_3_fl', name: isHome ? 'فلای دمبل' : 'پک‌دک / کراس‌اور', en: 'Cable Fly', primaryMuscles: ['chest'], secondaryMuscles: ['shoulders'], type: 'isolation', lengthBias: 'lengthened', setsNum: 3, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-0', tags: [], tip: 'کشش کامل.' },
+              { id: 'p5_3_lr', name: 'نشر جانب سیم‌کش/دمبل', en: 'Lateral Raise', primaryMuscles: ['shoulders'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 12, maxRep: 16, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-0-1-1', tags: [], tip: 'تمرکز کامل.' },
+              { id: 'p5_3_tr', name: 'پشت‌بازو سیم‌کش بالای سر', en: 'Overhead Tricep Ext', primaryMuscles: ['triceps'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 10, maxRep: 14, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-0', tags: [], tip: 'کشش حداکثری سر دراز پشت‌بازو.' }
+            ]
+          },
+          {
+            name: 'روز ۴ — پول (Pull)',
+            exercises: [
+              { id: 'p5_4_lt', name: isHome ? 'بارفیکس/کش' : 'لت سیم‌کش دست باز', en: 'Lat Pulldown', primaryMuscles: ['back'], secondaryMuscles: ['biceps'], type: 'compound_machine', lengthBias: 'lengthened', setsNum: 4, minRep: 8, maxRep: 12, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '2-1-1-0', tags: [], tip: 'کشش کامل.' },
+              { id: 'p5_4_rw', name: 'زیربغل دمبل تک‌خم', en: 'Single-Arm DB Row', primaryMuscles: ['back'], secondaryMuscles: ['biceps'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 12, restSec: 90, targetRirMin: 1, targetRirMax: 2, tempo: '2-1-1-0', tags: [], tip: 'کشش به سمت لگن.' },
+              { id: 'p5_4_fp', name: 'فیس‌پول', en: 'Face Pull', primaryMuscles: ['shoulders'], secondaryMuscles: ['back'], type: 'isolation', lengthBias: 'shortened', setsNum: 3, minRep: 12, maxRep: 18, restSec: 75, targetRirMin: 1, targetRirMax: 2, tempo: '2-0-1-1', tags: [], tip: 'چرخش خارجی.' },
+              { id: 'p5_4_bi', name: 'جلوبازو بیزین / شیب‌دار + چکشی', en: 'Bayesian + Hammer Curl', primaryMuscles: ['biceps'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 10, maxRep: 14, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-0', tags: [], tip: 'منفی آهسته و کشش کامل.' }
+            ]
+          },
+          {
+            name: 'روز ۵ — پا (Legs B)',
+            exercises: [
+              { id: 'p5_5_bs', name: 'اسکوات بلغاری', en: 'Bulgarian Split Squat', primaryMuscles: ['quads', 'glutes'], secondaryMuscles: ['hamstrings'], type: 'compound_axial', lengthBias: 'lengthened', setsNum: 3, minRep: 8, maxRep: 10, restSec: 120, targetRirMin: 1, targetRirMax: 2, tempo: '3-1-1-0', tags: ['knee_load'], tip: 'تعادل کامل.' },
+              { id: 'p5_5_lc', name: isHome ? 'هیپ تراست' : 'پشت‌پا دستگاه نشسته', en: 'Seated Leg Curl', primaryMuscles: ['hamstrings'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 10, maxRep: 14, restSec: 90, targetRirMin: 0, targetRirMax: 1, tempo: '2-1-1-1', tags: [], tip: 'کشش کامل همسترینگ در حالت نشسته.' },
+              { id: 'p5_5_cf', name: 'ساق پا ایستاده + کرانچ سیم‌کش', en: 'Standing Calf + Abs', primaryMuscles: ['calves', 'core'], secondaryMuscles: [], type: 'isolation', lengthBias: 'lengthened', setsNum: 4, minRep: 10, maxRep: 15, restSec: 75, targetRirMin: 0, targetRirMax: 1, tempo: '2-2-1-0', tags: [], tip: 'کنترل کامل.' }
+            ]
+          }
+        ]
+      };
+    }
+
+    raw.days = raw.days.map(day => ({
+      ...day,
+      exercises: day.exercises.map(ex => adaptExercise(ex, p))
+    }));
+    return raw;
+  }
+
+  function computeFractionalVolume(wp) {
+    const weekly = {};
+    let maxSessionMuscle = { muscle: '', sets: 0, day: '' };
+    Object.keys(MUSCLE_LABELS).forEach(k => { weekly[k] = 0; });
+
+    wp.days.forEach(day => {
+      const sess = {};
+      day.exercises.forEach(ex => {
+        (ex.primaryMuscles || []).forEach(m => {
+          weekly[m] = (weekly[m] || 0) + ex.setsNum;
+          sess[m] = (sess[m] || 0) + ex.setsNum;
+        });
+        (ex.secondaryMuscles || []).forEach(m => {
+          weekly[m] = (weekly[m] || 0) + ex.setsNum * 0.5;
+          sess[m] = (sess[m] || 0) + ex.setsNum * 0.5;
+        });
+      });
+      Object.entries(sess).forEach(([m, s]) => {
+        if (s > maxSessionMuscle.sets) maxSessionMuscle = { muscle: m, sets: s, day: day.name };
+      });
+    });
+    return { weekly, maxSessionMuscle };
+  }
+
+  // ==================== MODULE 2: TRUE-SUMMED INGREDIENT MEAL & COST ENGINE ====================
+  function macroOf(key, qty) {
+    const f = FOOD_DB[key];
+    if (!f) return { kcal: 0, p: 0, c: 0, f: 0, fiber: 0 };
+    const mult = f.unit === '100g' ? qty / 100 : (f.unit === '10g' ? qty / 10 : qty);
+    return {
+      kcal: f.kcal * mult,
+      p: f.p * mult,
+      c: f.c * mult,
+      f: f.f * mult,
+      fiber: f.fiber * mult
+    };
+  }
+
+  function sumMacros(parts) {
+    return parts.reduce((acc, x) => ({
+      kcal: acc.kcal + x.kcal,
+      p: acc.p + x.p,
+      c: acc.c + x.c,
+      f: acc.f + x.f,
+      fiber: acc.fiber + x.fiber
+    }), { kcal: 0, p: 0, c: 0, f: 0, fiber: 0 });
+  }
+
+  function buildMealsAndCost(m, p) {
+    const pr = p.prices;
+    const v = p.mealVariant % 2;
+    const dailyUsage = {};
+    function addUsage(key, amount) { dailyUsage[key] = (dailyUsage[key] || 0) + amount; }
+
+    const useChicken = !p.noChicken;
+    const useBeef = !p.noRedMeat && m.tier !== 'eco';
+    const useWhey = !p.nosupp && m.tier !== 'eco';
+    const useDairy = !p.lactose;
+
+    // Scale carb & protein anchors dynamically to match m.protG, m.carbG, m.fatG
+    const protScale = m.protG / 145;
+    const carbScale = m.carbG / 310;
+    const round5 = (n, min = 15) => Math.max(min, Math.round(n / 5) * 5);
+
+    // Meal 1: Breakfast
+    const eggsCount = Math.min(5, Math.max(2, Math.round(3 * protScale)));
+    const oatsG = round5(75 * carbScale, 35);
+    const pbG = round5(20 * (m.fatG / 65), 10);
+    const yogG = round5(160 * protScale, 100);
+    addUsage('egg', eggsCount);
+    addUsage('oats', oatsG / 1000);
+    const m1Parts = [macroOf('egg', eggsCount), macroOf('oats', oatsG)];
+    let m1ExtraText;
+    if (useDairy && v === 1) {
+      addUsage('yogurt', yogG / 1000);
+      m1Parts.push(macroOf('yogurt', yogG));
+      m1ExtraText = `${yogG} گرم ماست یونانی کم‌چرب`;
+    } else {
+      addUsage('pb', pbG / 1000);
+      m1Parts.push(macroOf('pb', pbG));
+      m1ExtraText = `${pbG} گرم کره بادام‌زمینی طبیعی`;
+    }
+    const m1Sum = sumMacros(m1Parts);
+    const meal1 = {
+      title: 'وعده ۱ — صبحانه پرپروتئین',
+      time: '۰۸:۰۰',
+      items: [`${eggsCount} عدد تخم‌مرغ آب‌پز یا املت کم‌روغن`, `${oatsG} گرم جو دوسر پرک پخته‌شده با دارچین`, m1ExtraText],
+      macros: m1Sum
+    };
+
+    // Meal 2: Lunch
+    const lunchProtG = round5(190 * protScale, 100);
+    const riceDryG = round5(105 * carbScale, 45);
+    addUsage('rice', riceDryG / 1000);
+    const m2Parts = [macroOf('rice', riceDryG), macroOf('veg', 150), macroOf('oliveOil', 10)];
+    let lunchProteinText;
+    if (m.tier === 'pro' && useBeef && v === 0) {
+      addUsage('beef', lunchProtG / 1000);
+      m2Parts.push(macroOf('beef', lunchProtG));
+      lunchProteinText = `${lunchProtG} گرم استیک فیله گوساله کم‌چرب`;
+    } else if (useChicken) {
+      addUsage('chicken', lunchProtG / 1000);
+      m2Parts.push(macroOf('chicken', lunchProtG));
+      lunchProteinText = `${lunchProtG} گرم سینه مرغ گریل یا خوراک کم‌روغن`;
+    } else {
+      addUsage('fish', lunchProtG / 1000);
+      m2Parts.push(macroOf('fish', lunchProtG));
+      lunchProteinText = `${lunchProtG} گرم فیله ماهی قزل‌آلا یا تن ماهی بدون روغن`;
+    }
+    const m2Sum = sumMacros(m2Parts);
+    const meal2 = {
+      title: 'وعده ۲ — ناهار اصلی',
+      time: '۱۳:۳۰',
+      items: [lunchProteinText, `${Math.round(riceDryG * 2.6)} گرم برنج پخته (${riceDryG} گرم خام)`, '۱۵۰ گرم سالاد فصل و سبزیجات + ۱۰ گرم روغن زیتون'],
+      macros: m2Sum
+    };
+
+    // Meal 3: Peri-Workout
+    const fruitG = round5(150 * carbScale, 80);
+    const potG = round5(190 * carbScale, 90);
+    addUsage('fruit', fruitG / 1000);
+    const m3Parts = [macroOf('fruit', fruitG)];
+    let meal3Items;
+    if (useWhey) {
+      addUsage('whey', 1);
+      m3Parts.push(macroOf('whey', 1));
+      meal3Items = ['۱ اسکوپ پروتئین وی (بعد تمرین)', `${fruitG} گرم موز و خرما (سوخت و ریکاوری گلیکوژن)`];
+    } else {
+      addUsage('potato', potG / 1000);
+      addUsage('egg', 2);
+      m3Parts.push(macroOf('potato', potG), macroOf('egg', 2));
+      meal3Items = [`${potG} گرم سیب‌زمینی آب‌پز + ۲ عدد تخم‌مرغ`, `${fruitG} گرم موز یا خرما (۱–۲ ساعت اطراف تمرین)`];
+    }
+    const m3Sum = sumMacros(m3Parts);
+    const meal3 = {
+      title: 'وعده ۳ — اطراف تمرین (Peri-Workout)',
+      time: '۱۷:۳۰',
+      items: meal3Items,
+      macros: m3Sum
+    };
+
+    // Meal 4: Dinner
+    const dinProtG = round5(180 * protScale, 100);
+    const dinCarbG = round5(250 * carbScale, 110);
+    const lentilG = round5(75 * carbScale, 40);
+    const m4Parts = [macroOf('potato', dinCarbG), macroOf('veg', 150)];
+    addUsage('potato', dinCarbG / 1000);
+    let dinProtText;
+    if (m.tier === 'eco') {
+      addUsage('lentil', lentilG / 1000);
+      m4Parts.push(macroOf('lentil', lentilG));
+      if (useChicken) {
+        const ch = round5(dinProtG * 0.72, 80);
+        addUsage('chicken', ch / 1000);
+        m4Parts.push(macroOf('chicken', ch));
+        dinProtText = `${ch} گرم سینه مرغ + خوراک عدس (${lentilG} گرم خام)`;
+      } else {
+        addUsage('egg', 3);
+        m4Parts.push(macroOf('egg', 3));
+        dinProtText = `۳ عدد تخم‌مرغ + خوراک عدس (${lentilG} گرم خام)`;
+      }
+    } else {
+      if (useBeef && v === 1) {
+        addUsage('beef', dinProtG / 1000);
+        m4Parts.push(macroOf('beef', dinProtG));
+        dinProtText = `${dinProtG} گرم کباب تابه‌ای گوشت کم‌چرب`;
+      } else if (!useChicken || m.tier === 'pro') {
+        addUsage('fish', dinProtG / 1000);
+        m4Parts.push(macroOf('fish', dinProtG));
+        dinProtText = `${dinProtG} گرم فیله ماهی قزل‌آلا/سالمون یا تن ماهی`;
+      } else {
+        addUsage('chicken', dinProtG / 1000);
+        m4Parts.push(macroOf('chicken', dinProtG));
+        dinProtText = `${dinProtG} گرم فیله مرغ گریل`;
+      }
+    }
+    if (useDairy) {
+      addUsage('yogurt', 0.15);
+      m4Parts.push(macroOf('yogurt', 150));
+    }
+    const m4Sum = sumMacros(m4Parts);
+    const meal4 = {
+      title: 'وعده ۴ — شام ریکاوری',
+      time: '۲۱:۱۵',
+      items: [dinProtText, `${dinCarbG} گرم سیب‌زمینی تنوری یا پخته`, useDairy ? '۱۵۰ گرم ماست کم‌چرب + ۱۵۰ گرم سبزیجات' : '۱۵۰ گرم سبزیجات بخارپز و لیموترش'],
+      macros: m4Sum
+    };
+
+    const meals = [meal1, meal2, meal3, meal4];
+
+    // Optional Pre-Sleep Slow Protein (Jäger 2017 ISSN: 30-40g slow-digesting)
+    if (p.preSleepProtein) {
+      const psParts = [];
+      let psText;
+      if (useDairy) {
+        addUsage('yogurt', 0.30);
+        psParts.push(macroOf('yogurt', 300));
+        if (useWhey) { addUsage('whey', 0.5); psParts.push(macroOf('whey', 0.5)); psText = '۳۰۰ گرم ماست یونانی/چکیده + نصف اسکوپ وی (پروتئین کندجذب شبانه)'; }
+        else psText = '۳۰۰ گرم ماست یونانی یا پنیر کاتیج کم‌چرب (پروتئین کندجذب شبانه)';
+      } else {
+        addUsage('egg', 3);
+        psParts.push(macroOf('egg', 3));
+        psText = '۳ عدد تخم‌مرغ آب‌پز (جایگزین بدون لبنیات قبل خواب)';
+      }
+      meals.push({ title: 'وعده ۵ — پروتئین قبل خواب (اختیاری)', time: '۲۳:۰۰', items: [psText], macros: sumMacros(psParts) });
+    }
+
+    const totalActual = sumMacros(meals.map(x => x.macros));
+
+    // Exact Weekly & Monthly Cost
+    let dailyCostK = 0;
+    const groceryRows = [];
+    Object.entries(dailyUsage).forEach(([key, dailyAmt]) => {
+      const unitPrice = Number(pr[key]) || DEFAULT_PRICES[key].price;
+      const weeklyAmt = dailyAmt * 7;
+      const weeklyCostK = weeklyAmt * unitPrice;
+      dailyCostK += dailyAmt * unitPrice;
+      const unitLabel = key === 'egg' ? `${Math.ceil(weeklyAmt)} عدد` : (key === 'whey' ? `${Math.ceil(weeklyAmt)} اسکوپ` : `${weeklyAmt.toFixed(2)} کیلو`);
+      groceryRows.push({
+        label: DEFAULT_PRICES[key].label.split(' (')[0],
+        qty: unitLabel,
+        costToman: Math.round(weeklyCostK * 1000)
+      });
+    });
+
+    return {
+      meals,
+      totalActual,
+      groceryRows,
+      weeklyCostToman: Math.round(dailyCostK * 7 * 1000),
+      monthlyCostMil: (dailyCostK * 30) / 1000
+    };
+  }
+
+  // ==================== MODULE 6: TIERED SUPPLEMENTS & CAFFEINE CUTOFF ====================
+  function parseTimeMin(hhmm) {
+    const [h, m] = (hhmm || '18:00').split(':').map(Number);
+    return (isNaN(h) ? 18 : h) * 60 + (isNaN(m) ? 0 : m);
+  }
+  function fmtTimeMin(mins) {
+    const norm = ((Math.round(mins) % 1440) + 1440) % 1440;
+    const h = String(Math.floor(norm / 60)).padStart(2, '0');
+    const m = String(norm % 60).padStart(2, '0');
+    return `${h}:${m}`;
+  }
+
+  function computeCaffeinePlan(p) {
+    const w = Math.max(40, Number(p.weight) || 72);
+    const doseMin = Math.round(w * 3);
+    const doseMax = Math.min(400, Math.round(w * 6));
+    const bedM = parseTimeMin(p.bedtime);
+    const workM = parseTimeMin(p.workoutTime);
+    let gapMin = bedM - workM;
+    if (gapMin < 0) gapMin += 1440;
+    const gapHrs = Number((gapMin / 60).toFixed(1));
+    const lightCutoff = fmtTimeMin(bedM - 8.8 * 60);
+    const preCutoff = fmtTimeMin(bedM - 13.2 * 60);
+    const stimSafeLight = gapHrs >= 8.8;
+    const stimSafeHeavy = gapHrs >= 13.2;
+    return { doseMin, doseMax, gapHrs, lightCutoff, preCutoff, stimSafeLight, stimSafeHeavy };
+  }
+
+  function buildSupplements(m, p) {
+    const caff = computeCaffeinePlan(p);
+    const creatineG = Math.min(5, Math.max(3, Math.round(p.weight * 0.04 * 2) / 2));
+
+    if (p.nosupp) {
+      return [
+        { name: 'بدون مکمل (۱۰۰٪ غذای طبیعی)', priority: 'انتخاب شما', badge: 'bg-emerald-50 text-emerald-700', desc: 'با تأمین کامل پروتئین و کالری روزانه از غذا، بخش عمده نتایج طبیعی بدون مکمل هم کاملاً دست‌یافتنی است.' },
+        { name: 'ویتامین D3 (فقط بر اساس آزمایش خون 25(OH)D)', priority: 'Tier B — سلامت پایه', badge: 'bg-sky-50 text-sky-700', desc: 'در صورت کمبود در آزمایش خون، اصلاح آن برای توان عصبی-عضلانی و سلامت عمومی ضروری است.' }
+      ];
+    }
+
+    const list = [
+      {
+        name: `کراتین مونوهیدرات — روزانه ${creatineG} گرم`,
+        priority: 'Tier A — ضروری‌ترین (Kreider 2017/2025)',
+        badge: 'bg-emerald-50 text-emerald-700',
+        desc: `دوز دقیق بر اساس وزن شما (0.04g/kg). بدون نیاز به بارگیری؛ ایمنی تاییدشده در ۶۸۵ کارآزمایی. افزایش ۰.۵ تا ۱.۵ کیلو وزن در ۲ هفته اول آب داخل‌عضلانی است نه چربی.`
+      }
+    ];
+
+    if (caff.stimSafeLight) {
+      list.push({
+        name: `کافئین قبل تمرین (${caff.doseMin}–${Math.min(250, caff.doseMax)} میلی‌گرم)`,
+        priority: 'Tier A — افزایش توان (Guest 2021)',
+        badge: 'bg-emerald-50 text-emerald-700',
+        desc: `فاصله تمرین تا خواب شما ${caff.gapHrs} ساعت است. یک شات قهوه تلخ ۴۵–۶۰ دقیقه قبل تمرین کاملاً ایمن و اقتصادی است.`
+      });
+    } else {
+      list.push({
+        name: 'پمپ بدون محرک (ال-سیترولین + الکترولیت و سدیم)',
+        priority: 'جایگزین خودکار محافظ خواب (Gardiner 2023)',
+        badge: 'bg-amber-50 text-amber-800',
+        desc: `چون فاصله تمرین تا خواب شما فقط ${caff.gapHrs} ساعت است (کمتر از ۸.۸ ساعت)، مصرف کافئین خواب عمیق را خراب می‌کند. ۴–۶ گرم ال-سیترولین خالص + کمی نمک در آب بهترین جایگزین است.`
+      });
+    }
+
+    if (m.tier !== 'eco') {
+      list.push({
+        name: p.lactose ? 'پروتئین وی ایزوله یا گیاهی' : 'پروتئین وی (Whey)',
+        priority: 'Tier B — راحتی و سرعت',
+        badge: 'bg-sky-50 text-sky-700',
+        desc: 'ابزار راحت برای پر کردن کمبود پروتئین روزانه؛ هیچ برتری جادویی نسبت به سینه مرغ یا تخم‌مرغ ندارد.'
+      });
+    }
+
+    list.push(
+      {
+        name: 'امگا ۳ (مجموع ۱,۴۰۰ تا ۲,۰۰۰ میلی‌گرم EPA + DHA)',
+        priority: 'Tier B — ریکاوری و مفاصل (Jäger 2025)',
+        badge: 'bg-sky-50 text-sky-700',
+        desc: 'دقت کنید مجموع EPA+DHA روی برچسب ملاک است نه وزن کل کپسول روغن ماهی (به‌ویژه اگر کمتر از ۲ وعده ماهی چرب در هفته می‌خورید).'
+      },
+      {
+        name: 'ویتامین D3 (آزمایش‌محور) + الکترولیت/سدیم',
+        priority: 'Tier B — موقعیتی',
+        badge: 'bg-gray-100 text-gray-700',
+        desc: 'ویتامین D3 فقط در صورت کمبود در آزمایش 25(OH)D؛ سدیم کافی اطراف تمرین برای پمپ بهتر و پیشگیری از افت >۲٪ آب بدن (در صورت نداشتن فشار خون بالا).'
+      }
+    );
+
+    if (m.tier === 'pro') {
+      list.push({
+        name: 'بتاآلانین (۳.۲ تا ۶.۴ گرم/روز در دوزهای ≤۲ گرم)',
+        priority: 'Tier B — فقط ست‌های طولانی >۶۰ ثانیه',
+        badge: 'bg-violet-50 text-violet-700',
+        desc: 'فقط اگر سوپرست یا تکرارهای بالای ۶۰ ثانیه می‌زنید مفید است؛ باید روزانه و مداوم (۴ هفته اشباع) مصرف شود نه فقط قبل تمرین.'
+      });
+    }
+
+    return list;
+  }
+
+  // ==================== CHARTS & 10-POINT BODY MEASUREMENTS ====================
+  let growthChart = null;
+  let measureChart = null;
+  let macroChart = null;
+
+  function computeBodyGrowth(p) {
+    const h = Math.max(140, Math.min(220, Number(p.height) || 178));
+    const wrist = Math.max(13, Math.min(24, Number(p.wrist) || 17.5));
+    const ankle = Math.max(17, Math.min(32, Number(p.ankle) || 22.5));
+    const H_in = h / 2.54;
+    const W_in = wrist / 2.54;
+    const A_in = ankle / 2.54;
+    const isMale = p.gender === 'male';
+    const scaleF = isMale ? 1 : 0.86;
+
+    const chestMax = (1.6817 * W_in + 1.3759 * A_in + 0.3314 * H_in) * 2.54 * scaleF;
+    const armMax = (1.1709 * W_in + 0.1350 * H_in) * 2.54 * scaleF;
+    const forearmMax = (0.9626 * W_in + 0.0989 * H_in) * 2.54 * scaleF;
+    const shouldersMax = chestMax * (isMale ? 1.185 : 1.12);
+    const thighMax = (1.4737 * A_in + 0.1918 * H_in) * 2.54 * scaleF;
+    const calfMax = (0.9812 * A_in + 0.1250 * H_in) * 2.54 * scaleF;
+    const neckMax = (1.1875 * W_in + 0.1301 * H_in) * 2.54 * scaleF;
+    const waistIdeal = h * (isMale ? 0.445 : 0.415);
+    const hipIdeal = isMale ? chestMax * 0.85 : h * 0.555;
+
+    const yr1Frac = p.exp === 'new' ? 0.42 : (p.exp === 'novice' ? 0.28 : 0.18);
+
+    const growable = [
+      { key: 'shoulders', label: 'دور سرشانه', cur: Number(p.shoulders) || 116, max: shouldersMax },
+      { key: 'chest',     label: 'دور سینه',    cur: Number(p.chest) || 98,      max: chestMax },
+      { key: 'thigh',     label: 'دور ران',     cur: Number(p.thigh) || 55,      max: thighMax },
+      { key: 'arm',       label: 'دور بازو',    cur: Number(p.arm) || 34.5,      max: armMax },
+      { key: 'neck',      label: 'دور گردن',    cur: Number(p.neck) || 38,       max: neckMax },
+      { key: 'calf',      label: 'دور ساق',     cur: Number(p.calf) || 36,       max: calfMax },
+      { key: 'forearm',   label: 'دور ساعد',    cur: Number(p.forearm) || 28.5,  max: forearmMax }
+    ].map(item => {
+      const maxR = Number(item.max.toFixed(1));
+      const gap = Math.max(0, maxR - item.cur);
+      const yr1Gain = Number((gap * yr1Frac).toFixed(1));
+      const yr1Proj = Number((item.cur + yr1Gain).toFixed(1));
+      const pct = Math.min(100, Math.max(10, Math.round((item.cur / maxR) * 100)));
+      return { ...item, max: maxR, gap: Number(gap.toFixed(1)), yr1Gain, yr1Proj, pct };
+    });
+
+    const curWaist = Number(p.waist) || 84;
+    const curHip = Number(p.hip) || 96;
+    const curShoulders = Number(p.shoulders) || 116;
+    const vtaper = Number((curShoulders / Math.max(50, curWaist)).toFixed(2));
+    const whtr = Number((curWaist / h).toFixed(2));
+    const avgPct = Math.round(growable.reduce((s, x) => s + x.pct, 0) / growable.length);
+    const sortedLagging = [...growable].sort((a, b) => a.pct - b.pct);
+
+    return {
+      growable,
+      waist: { cur: curWaist, ideal: Number(waistIdeal.toFixed(1)), diff: Number((curWaist - waistIdeal).toFixed(1)) },
+      hip: { cur: curHip, ideal: Number(hipIdeal.toFixed(1)), diff: Number((hipIdeal - curHip).toFixed(1)) },
+      wrist: Number(wrist.toFixed(1)),
+      vtaper, whtr, avgPct,
+      lagging: sortedLagging.slice(0, 2)
+    };
+  }
+
+  function renderMeasurementsSection() {
+    const bg = computeBodyGrowth(profile);
+
+    ['wrist', 'arm', 'forearm', 'chest', 'shoulders', 'waist', 'hip', 'thigh', 'calf', 'neck'].forEach(k => {
+      const el = document.getElementById('m-' + k);
+      if (el && document.activeElement !== el) el.value = profile[k];
+    });
+
+    // V-Taper
+    document.getElementById('m-vtaper-val').textContent = bg.vtaper.toFixed(2);
+    const vtBadge = document.getElementById('m-vtaper-badge');
+    if (bg.vtaper >= 1.55) { vtBadge.textContent = 'عالی (کلاسیک)'; vtBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold'; }
+    else if (bg.vtaper >= 1.40) { vtBadge.textContent = 'خوب و رو به رشد'; vtBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-semibold'; }
+    else { vtBadge.textContent = 'پتانسیل بالای V-Taper'; vtBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold'; }
+
+    // WHtR KPI (Module 5)
+    document.getElementById('m-whtr-val').textContent = bg.whtr.toFixed(2);
+    const whtrBadge = document.getElementById('m-whtr-badge');
+    const whtrSub = document.getElementById('m-whtr-sub');
+    if (bg.whtr < 0.50) {
+      whtrBadge.textContent = 'سالم و فیت';
+      whtrBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
+      whtrSub.textContent = 'زیر 0.50 — محدوده سالم برای ادامه حجم خشک';
+    } else if (bg.whtr < 0.60) {
+      whtrBadge.textContent = 'هشدار چربی شکمی';
+      whtrBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold';
+      whtrSub.textContent = '0.50–0.59 — پیشنهاد تثبیت وزن یا شروع مینی‌کات';
+    } else {
+      whtrBadge.textContent = 'اولویت کاهش چربی';
+      whtrBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold';
+      whtrSub.textContent = 'بالای 0.60 — ریسک متابولیک بالا؛ کات توصیه می‌شود';
+    }
+
+    document.getElementById('m-lagging-val').textContent = bg.lagging.map(x => x.label.replace('دور ', '')).join(' و ');
+    document.getElementById('m-lagging-sub').textContent = `پتانسیل باقی‌مانده: ${bg.lagging[0].label.replace('دور ', '')} (+${bg.lagging[0].gap} cm) و ${bg.lagging[1].label.replace('دور ', '')} (+${bg.lagging[1].gap} cm)`;
+    document.getElementById('m-avg-pct-val').textContent = `${bg.avgPct}%`;
+
+    const firstSnap = profile.measureHistory && profile.measureHistory.length > 0 ? profile.measureHistory[0] : null;
+    const listEl = document.getElementById('measure-growth-list');
+    const muscleRows = bg.growable.map(item => {
+      const barColor = item.pct >= 92 ? 'bg-sky-600' : (item.pct >= 80 ? 'bg-emerald-600' : 'bg-amber-500');
+      let snapBadge = '';
+      if (firstSnap && typeof firstSnap[item.key] === 'number') {
+        const d = Number((item.cur - firstSnap[item.key]).toFixed(1));
+        if (d !== 0) snapBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded ${d > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} font-semibold">${d > 0 ? '+' : ''}${d} cm از شروع</span>`;
+      }
+      return `
+        <div class="p-3.5 rounded-xl bg-gray-50/90 border border-gray-200/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-gray-900">${item.label}</span>
+              <span class="text-gray-500">فعلی: <strong class="text-gray-900">${item.cur} cm</strong></span>
+              ${snapBadge}
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/80 font-semibold">سال ۱: +${item.yr1Gain} cm</span>
+              <span class="text-gray-600">سقف مرجع: <strong class="text-gray-900">${item.max} cm</strong></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div class="progress-track h-2 flex-1">
+              <div class="h-full ${barColor} transition-all duration-300" style="width:${item.pct}%"></div>
+            </div>
+            <span class="text-[11px] font-bold text-gray-700 w-9 text-left">${item.pct}%</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const waistText = bg.waist.diff > 1.5 ? `${bg.waist.diff} cm بالاتر از هدف فیت (${bg.waist.ideal} cm)` : (bg.waist.diff < -2 ? `بسیار باریک و فیت (ایده‌آل: ${bg.waist.ideal} cm)` : `در محدوده ایده‌آل فیت (${bg.waist.ideal} cm)`);
+    const hipText = bg.hip.diff > 1.5 ? `ظرفیت رشد گلوت/باسن: +${bg.hip.diff} cm تا تناسب ورزشی (${bg.hip.ideal} cm)` : `در محدوده تناسب ورزشی (${bg.hip.ideal} cm)`;
+
+    listEl.innerHTML = muscleRows + `
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+        <div class="p-3 rounded-xl bg-white border border-gray-200"><div class="text-[11px] font-bold text-gray-900">دور کمر: ${bg.waist.cur} cm</div><div class="text-[11px] text-gray-500 mt-1">${waistText}</div></div>
+        <div class="p-3 rounded-xl bg-white border border-gray-200"><div class="text-[11px] font-bold text-gray-900">دور باسن: ${bg.hip.cur} cm</div><div class="text-[11px] text-gray-500 mt-1">${hipText}</div></div>
+        <div class="p-3 rounded-xl bg-white border border-gray-200"><div class="text-[11px] font-bold text-gray-900">دور مچ دست: ${bg.wrist} cm</div><div class="text-[11px] text-gray-500 mt-1">معیار استخوان‌بندی برای تعیین سقف بالاتنه</div></div>
+      </div>
+    `;
+
+    const snaps = profile.measureHistory || [];
+    document.getElementById('snap-count').textContent = `${snaps.length.toLocaleString('fa-IR')} ثبت`;
+    const snapEl = document.getElementById('measure-snapshots-list');
+    if (snaps.length === 0) {
+      snapEl.innerHTML = 'هنوز اسنپ‌شاتی ثبت نشده است. با دکمه «ثبت اسنپ‌شات امروز» روند رشد سانتی‌متری خود را ماه‌به‌ماه نگه دارید.';
+    } else {
+      snapEl.innerHTML = [...snaps].reverse().slice(0, 6).map((s, revIdx) => {
+        const origIdx = snaps.length - 1 - revIdx;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200/80">
+            <div class="min-w-0">
+              <div class="font-bold text-gray-800">${s.date}</div>
+              <div class="text-[11px] text-gray-500 truncate">بازو ${s.arm} • سینه ${s.chest} • سرشانه ${s.shoulders} • کمر ${s.waist} • ران ${s.thigh}</div>
+            </div>
+            <button data-del-snap="${origIdx}" class="del-snap-btn shrink-0 text-[11px] px-2 py-1 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition" title="حذف">✕</button>
+          </div>
+        `;
+      }).join('');
+      snapEl.querySelectorAll('.del-snap-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          profile.measureHistory.splice(Number(b.getAttribute('data-del-snap')), 1);
+          saveProfile(); renderAll(false); showToast('اسنپ‌شات حذف شد');
+        });
+      });
+    }
+
+    const mcEl = document.getElementById('measure-chart');
+    if (mcEl) {
+      const mcCtx = mcEl.getContext('2d');
+      if (measureChart) measureChart.destroy();
+      measureChart = new Chart(mcCtx, {
+        type: 'bar',
+        data: {
+          labels: bg.growable.map(x => x.label.replace('دور ', '')),
+          datasets: [
+            { label: 'سایز فعلی (cm)', data: bg.growable.map(x => x.cur), backgroundColor: '#111827', borderRadius: 6 },
+            { label: 'تخمین سال ۱ (cm)', data: bg.growable.map(x => x.yr1Proj), backgroundColor: '#10a37f', borderRadius: 6 },
+            { label: 'سقف مرجع (cm)', data: bg.growable.map(x => x.max), backgroundColor: '#d1d5db', borderRadius: 6 }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#374151', font: { family: 'Vazirmatn', size: 11 }, boxWidth: 12 } } },
+          scales: {
+            x: { ticks: { color: '#6b7280', font: { family: 'Vazirmatn', size: 10 } }, grid: { color: '#f3f4f6' } },
+            y: { ticks: { color: '#374151', font: { family: 'Vazirmatn', size: 11, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+  }
+
+  function renderCharts(m) {
+    const gCtx = document.getElementById('growth-chart').getContext('2d');
+    if (growthChart) growthChart.destroy();
+    growthChart = new Chart(gCtx, {
+      type: 'line',
+      data: {
+        labels: ['الان', 'سال ۱', 'سال ۲', 'سال ۳', 'سال ۴'],
+        datasets: [
+          { label: 'توده عضلانی خالص پیش‌بینی‌شده (kg)', data: m.growthSeries, borderColor: '#10a37f', backgroundColor: 'rgba(16, 163, 127, 0.12)', fill: true, tension: 0.35, pointRadius: 5, pointBackgroundColor: '#10a37f' },
+          { label: 'سقف مرجع طبیعی (LBM)', data: [m.maxLbmKg, m.maxLbmKg, m.maxLbmKg, m.maxLbmKg, m.maxLbmKg].map(v => Number(v.toFixed(1))), borderColor: '#111827', borderDash: [6, 5], pointRadius: 0, fill: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#374151', font: { family: 'Vazirmatn', size: 11 } } } },
+        scales: {
+          x: { ticks: { color: '#6b7280', font: { family: 'Vazirmatn', size: 11 } }, grid: { color: '#f3f4f6' } },
+          y: { ticks: { color: '#6b7280', font: { family: 'Vazirmatn', size: 11 } }, grid: { color: '#f3f4f6' } }
+        }
+      }
+    });
+
+    const mCtx = document.getElementById('macro-chart').getContext('2d');
+    if (macroChart) macroChart.destroy();
+    macroChart = new Chart(mCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['پروتئین', 'کربوهیدرات', 'چربی سالم'],
+        datasets: [{ data: [m.protG * 4, m.carbG * 4, m.fatG * 9], backgroundColor: ['#10a37f', '#0ea5e9', '#f59e0b'], borderWidth: 2, borderColor: '#ffffff', hoverOffset: 6 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '68%',
+        plugins: { legend: { position: 'bottom', labels: { color: '#374151', font: { family: 'Vazirmatn', size: 11 }, padding: 12 } } }
+      }
+    });
+  }
+
+  function renderPriceEditor() {
+    const grid = document.getElementById('price-inputs-grid');
+    grid.innerHTML = Object.entries(DEFAULT_PRICES).map(([k, info]) => `
+      <div>
+        <label class="block text-[10px] text-gray-500 mb-0.5">${info.label}</label>
+        <input type="number" step="1" min="1" data-price-key="${k}" value="${profile.prices[k]}" class="price-input custom-input text-xs py-1 text-center font-semibold" />
+      </div>
+    `).join('');
+    grid.querySelectorAll('.price-input').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const key = e.target.getAttribute('data-price-key');
+        profile.prices[key] = Math.max(1, Number(e.target.value) || DEFAULT_PRICES[key].price);
+        saveProfile(); renderAll(false);
+      });
+    });
+  }
+
+  // ==================== RENDER ALL ====================
+  function renderAll(rebuildPrices = true) {
+    const m = computeMetrics(profile);
+    const diet = buildMealsAndCost(m, profile);
+    const readiness = computeReadiness(profile);
+    const caff = computeCaffeinePlan(profile);
+
+    // Sync profile inputs
+    const syncVal = (id, val) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val; };
+    syncVal('in-age', profile.age); syncVal('in-height', profile.height); syncVal('in-weight', profile.weight);
+    syncVal('in-bf', profile.bf); document.getElementById('lbl-bf').textContent = `${profile.bf}%`;
+    syncVal('in-neck', profile.neck); syncVal('in-waist', profile.waist); syncVal('in-hip', profile.hip);
+    document.getElementById('lbl-navy-bf').textContent = `${computeNavyBF(profile)}%`;
+    document.getElementById('hip-wrap').classList.toggle('hidden', profile.gender !== 'female');
+    document.getElementById('bf-slider-box').classList.toggle('hidden', profile.bfMode === 'navy');
+    document.getElementById('bf-navy-box').classList.toggle('hidden', profile.bfMode !== 'navy');
+    document.getElementById('bf-mode-slider').className = profile.bfMode === 'slider' ? 'px-2 py-1 rounded-md font-semibold bg-white text-gray-900 shadow-sm' : 'px-2 py-1 rounded-md font-medium text-gray-500';
+    document.getElementById('bf-mode-navy').className = profile.bfMode === 'navy' ? 'px-2 py-1 rounded-md font-semibold bg-white text-gray-900 shadow-sm' : 'px-2 py-1 rounded-md font-medium text-gray-500';
+    syncVal('in-wrist', profile.wrist); syncVal('in-ankle', profile.ankle);
+    syncVal('in-env', profile.env); syncVal('in-priority', profile.priority); syncVal('in-activity', profile.activity); syncVal('in-exp', profile.exp);
+    document.getElementById('inj-back').checked = profile.injBack;
+    document.getElementById('inj-shoulder').checked = profile.injShoulder;
+    document.getElementById('inj-knee').checked = profile.injKnee;
+    syncVal('in-budget', profile.budget); document.getElementById('lbl-budget').textContent = `${profile.budget.toFixed(1)} میلیون تومان`;
+    document.getElementById('in-lactose').checked = profile.lactose;
+    document.getElementById('in-nosupp').checked = profile.nosupp;
+    document.getElementById('in-noredmeat').checked = profile.noRedMeat;
+    document.getElementById('in-nochicken').checked = profile.noChicken;
+    syncVal('in-bmr-model', profile.bmrModel);
+    syncVal('in-baseline-steps', profile.baselineSteps);
+    document.getElementById('in-presleep').checked = profile.preSleepProtein;
+    syncVal('in-workout-time', profile.workoutTime);
+    syncVal('in-bedtime', profile.bedtime);
+
+    document.querySelectorAll('.pill-choice').forEach(btn => {
+      const f = btn.getAttribute('data-field');
+      const v = btn.getAttribute('data-val');
+      btn.classList.toggle('selected', String(profile[f]) === String(v));
+    });
+
+    const tierNames = { eco: 'اقتصادی (هوشمند)', mid: 'متوسط (متعادل)', pro: 'حرفه‌ای (تنوع بالا)' };
+    document.getElementById('budget-tier-badge').innerHTML = `سطح فعال: <strong>${tierNames[m.tier]}</strong> — هزینه دقیق سبد غذایی شما <strong>${diet.monthlyCostMil.toFixed(1)} میلیون تومان</strong> در ماه برآورد شده است.`;
+
+    // Top KPIs
+    document.getElementById('kpi-kcal').innerHTML = `${m.targetKcal.toLocaleString('fa-IR')} <span class="text-xs font-normal text-gray-400">kcal</span>`;
+    document.getElementById('kpi-kcal-sub').textContent = `${m.dyn.hasDynamic ? 'TDEE واقعی' : 'TDEE تخمینی'}: ${m.tdee.toLocaleString('fa-IR')} • ${m.goalLabel}`;
+    document.getElementById('kpi-prot').innerHTML = `${m.protG} <span class="text-xs font-normal text-gray-400">گرم</span>`;
+    document.getElementById('kpi-macros-sub').textContent = `کربوهیدرات: ${m.carbG}g • چربی: ${m.fatG}g • فیبر: ${m.fiberG}g`;
+    document.getElementById('kpi-ceiling').innerHTML = `${m.maxWeight10Kg.toFixed(1)} <span class="text-xs font-normal text-gray-400">kg</span>`;
+    document.getElementById('kpi-ceiling-sub').textContent = `بازه مرجع LBM: ${m.maxLbmLow}–${m.maxLbmHigh} kg`;
+
+    const overBudget = diet.monthlyCostMil > profile.budget + 0.3;
+    document.getElementById('kpi-cost').innerHTML = `${diet.monthlyCostMil.toFixed(1)} <span class="text-xs font-normal text-gray-400">م/ماه</span>`;
+    const kpiCostSub = document.getElementById('kpi-cost-sub');
+    kpiCostSub.textContent = overBudget ? `${(diet.monthlyCostMil - profile.budget).toFixed(1)} م بیشتر از بودجه` : `درون سقف بودجه (${profile.budget.toFixed(1)} م)`;
+    kpiCostSub.className = overBudget ? 'text-[11px] font-semibold mt-1 text-amber-600' : 'text-[11px] font-semibold mt-1 text-emerald-700';
+
+    // Genetic Tab (Module 5 Confidence Bands)
+    document.getElementById('txt-h').textContent = profile.height;
+    document.getElementById('txt-w').textContent = profile.wrist;
+    document.getElementById('txt-a').textContent = profile.ankle;
+    document.getElementById('gen-pct-lbl').textContent = `${m.pctPotential}%`;
+    document.getElementById('gen-pct-bar').style.width = `${m.pctPotential}%`;
+    document.getElementById('gen-cur-lbm').textContent = `${m.lbm.toFixed(1)} kg`;
+    document.getElementById('gen-max-lbm').textContent = `${m.maxLbmLow}–${m.maxLbmHigh} kg`;
+    document.getElementById('gen-frame').textContent = m.frame;
+    document.getElementById('gen-ffmi').textContent = m.ffmiEligible ? `${m.ffmi.toFixed(1)} ± ${m.ffmiErr}` : `${m.ffmi.toFixed(1)} (درصد چربی بالا)`;
+    document.getElementById('gen-weight-12').textContent = `${m.maxWeight12Kg.toFixed(1)} kg`;
+    document.getElementById('gen-measurements').innerHTML = m.measurements.map(item => `
+      <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200/80">
+        <div class="text-[10px] text-gray-500">${item.label}</div>
+        <div class="text-sm font-extrabold text-gray-900 mt-0.5">${item.val} <span class="text-[10px] font-normal text-gray-400">cm</span></div>
+      </div>
+    `).join('');
+    document.getElementById('gen-caveat').textContent = profile.gender === 'female'
+      ? 'نکته علمی: مدل Casey Butt بر پایه قهرمانان طبیعی مرد ساخته شده و اعداد بانوان صرفاً بازه مرجع تقریبی (±۶٪) هستند. خطای ±۳.۵٪ روش نواری در بازه FFMI لحاظ شده است.'
+      : `نکته علمی: اعداد سقف ژنتیکی یک بازه مرجع تاریخی (±۶٪) هستند نه عدد قطعی. ${!m.ffmiEligible ? 'در درصد چربی بالای ۱۵٪ شاخص FFMI به‌طور مصنوعی بالاتر نشان داده می‌شود و معیار دقیق سقف طبیعی نیست.' : 'در درصد چربی زیر ۱۵٪ شاخص FFMI تصویر واقع‌بینانه‌تری از فاصله تا سقف طبیعی می‌دهد.'}`;
+
+    // Readiness & Deload UI (Module 4)
+    syncVal('in-sleep-hrs', profile.sleepToday); document.getElementById('lbl-sleep-hrs').textContent = profile.sleepToday;
+    syncVal('in-h-sleep', profile.hooperToday.sleep); document.getElementById('lbl-h-sleep').textContent = profile.hooperToday.sleep;
+    syncVal('in-h-fatigue', profile.hooperToday.fatigue); document.getElementById('lbl-h-fatigue').textContent = profile.hooperToday.fatigue;
+    syncVal('in-h-stress', profile.hooperToday.stress); document.getElementById('lbl-h-stress').textContent = profile.hooperToday.stress;
+    syncVal('in-h-doms', profile.hooperToday.doms); document.getElementById('lbl-h-doms').textContent = profile.hooperToday.doms;
+
+    const rBadge = document.getElementById('readiness-badge');
+    const rAlert = document.getElementById('readiness-alert');
+    if (readiness.status === 'green') {
+      rBadge.textContent = `آمادگی عالی (Hooper ${readiness.hi}/28)`;
+      rBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold';
+      rAlert.classList.add('hidden');
+    } else if (readiness.status === 'yellow') {
+      rBadge.textContent = `آمادگی متوسط (Hooper ${readiness.hi}/28)`;
+      rBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold';
+      rAlert.textContent = readiness.msg;
+      rAlert.className = 'p-3.5 rounded-xl text-xs leading-relaxed bg-amber-50 border border-amber-200 text-amber-900';
+    } else {
+      rBadge.textContent = `هشدار خستگی/خواب (Hooper ${readiness.hi}/28)`;
+      rBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold';
+      rAlert.textContent = readiness.msg;
+      rAlert.className = 'p-3.5 rounded-xl text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-900';
+    }
+
+    const delBtn = document.getElementById('btn-toggle-deload');
+    document.getElementById('deload-btn-lbl').textContent = profile.deloadActive ? 'هفته دیلود فعال: روشن' : 'هفته دیلود فعال: خاموش';
+    delBtn.className = profile.deloadActive
+      ? 'h-9 px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition bg-sky-600 border-sky-600 text-white'
+      : 'h-9 px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50';
+    document.getElementById('workout-deload-badge').classList.toggle('hidden', !profile.deloadActive);
+
+    // Workout Tab + Per-Set DDP Logger + Fractional Volume (Module 3)
+    const wp = getWorkoutPlan(profile);
+    document.getElementById('workout-split-title').textContent = wp.title;
+    document.getElementById('workout-split-desc').textContent = wp.desc;
+    document.getElementById('workout-safety-badge').classList.toggle('hidden', !(profile.injBack || profile.injShoulder || profile.injKnee));
+    if (profile.activeDayIdx >= wp.days.length) profile.activeDayIdx = 0;
+
+    const dayTabsEl = document.getElementById('workout-day-tabs');
+    dayTabsEl.innerHTML = wp.days.map((d, idx) => `
+      <button class="day-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${idx === profile.activeDayIdx ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}" data-idx="${idx}">${d.name}</button>
+    `).join('');
+    dayTabsEl.querySelectorAll('.day-tab-btn').forEach(b => {
+      b.addEventListener('click', () => { profile.activeDayIdx = Number(b.getAttribute('data-idx')); saveProfile(); renderAll(false); });
+    });
+
+    const curDay = wp.days[profile.activeDayIdx];
+    const exWrap = document.getElementById('workout-exercises');
+    exWrap.innerHTML = curDay.exercises.map((ex, i) => {
+      const checkKey = `${profile.days}_${profile.activeDayIdx}_${i}`;
+      const done = Boolean(profile.checkedExercises[checkKey]);
+      const logs = Array.isArray(profile.exerciseLogs[ex.id]) ? profile.exerciseLogs[ex.id] : [];
+      const setRowsHtml = Array.from({ length: ex.setsNum }, (_, sIdx) => {
+        const sLog = logs[sIdx] || { weight: '', reps: '', rir: ex.targetRirMax, isPartial: false };
+        const wNum = Number(sLog.weight);
+        const rNum = Number(sLog.reps);
+        const rirNum = Number(sLog.rir);
+        let ddpChip = '';
+        if (wNum > 0 && rNum > 0) {
+          const bump = ex.type === 'isolation' ? 1.25 : 2.5;
+          const effReps = Math.min(10, rNum + (isNaN(rirNum) ? 0 : rirNum));
+          // Epley e1RM strictly gated to reps <= 10 (PMC11435939)
+          const e1rmStr = rNum <= 10 ? ` • 1RM≈${Math.round(wNum * (1 + effReps / 30))}kg` : '';
+          if (!sLog.isPartial && rNum >= ex.maxRep && (isNaN(rirNum) || rirNum <= ex.targetRirMax)) {
+            ddpChip = `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">جلسه بعد: +${bump}kg${e1rmStr}</span>`;
+          } else {
+            ddpChip = `<span class="text-[10px] px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">تلاش برای ${rNum + 1} تکرار${e1rmStr}</span>`;
+          }
+        }
+        return `
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] bg-gray-50/90 border border-gray-200/70 rounded-xl px-2.5 py-1.5">
+            <span class="font-bold text-gray-500 w-9">ست ${sIdx + 1}</span>
+            <input type="number" step="0.5" min="0" placeholder="وزنه kg" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="weight" value="${sLog.weight !== '' ? sLog.weight : ''}" class="set-log-in w-20 bg-white border border-gray-200 rounded-lg px-2 py-1 text-center font-semibold" />
+            <input type="number" step="1" min="1" max="40" placeholder="تکرار" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="reps" value="${sLog.reps !== '' ? sLog.reps : ''}" class="set-log-in w-16 bg-white border border-gray-200 rounded-lg px-2 py-1 text-center font-semibold" />
+            <select data-ex="${ex.id}" data-sidx="${sIdx}" data-field="rir" class="set-log-in bg-white border border-gray-200 rounded-lg px-1.5 py-1 text-[11px]">
+              ${[0,1,2,3,4].map(r => `<option value="${r}" ${Number(sLog.rir) === r ? 'selected' : ''}>RIR ${r}</option>`).join('')}
+            </select>
+            ${ex.type === 'isolation' ? `<label class="inline-flex items-center gap-1 text-[10px] text-gray-600 cursor-pointer"><input type="checkbox" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="isPartial" class="set-log-in accent-emerald-600" ${sLog.isPartial ? 'checked' : ''} /> نیمه‌کششی</label>` : ''}
+            ${ddpChip}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="p-4 rounded-2xl border transition ${done ? 'bg-emerald-50/40 border-emerald-200' : 'bg-white border-gray-200'} space-y-3">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" class="ex-check mt-1 w-4 h-4 accent-emerald-600 cursor-pointer" data-key="${checkKey}" ${done ? 'checked' : ''} />
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-sm ${done ? 'line-through text-gray-400' : 'text-gray-900'}">${ex.name}</span>
+                  <span class="text-[11px] text-gray-400">(${ex.en})</span>
+                  ${ex.lengthBias === 'lengthened' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">کششی</span>' : ''}
+                  ${ex.swapped ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-semibold">جایگزین ایمن</span>' : ''}
+                  ${ex.priorityBoost ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold">+۱ ست اولویت</span>' : ''}
+                </div>
+                <div class="text-xs text-gray-500 mt-0.5">${ex.tip}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
+              <span class="px-2.5 py-1 rounded-lg bg-gray-900 text-white font-bold">${ex.setsNum} × ${ex.minRep}-${ex.maxRep}</span>
+              <span class="px-2 py-1 rounded-lg bg-gray-100 text-gray-700 font-medium">${ex.rir}</span>
+              <span class="px-2 py-1 rounded-lg bg-gray-100 text-gray-600">تمپو ${ex.tempo}</span>
+              <button class="ex-rest-btn px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold no-print" data-sec="${ex.restSec}">⏱ ${ex.restSec}s</button>
+            </div>
+          </div>
+          <div class="space-y-1.5 no-print">${setRowsHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    exWrap.querySelectorAll('.ex-check').forEach(ch => {
+      ch.addEventListener('change', e => { profile.checkedExercises[e.target.getAttribute('data-key')] = e.target.checked; saveProfile(); renderAll(false); });
+    });
+    exWrap.querySelectorAll('.ex-rest-btn').forEach(b => {
+      b.addEventListener('click', () => { startRestTimer(Number(b.getAttribute('data-sec'))); showToast(`تایمر استراحت ${b.getAttribute('data-sec')} ثانیه شروع شد`); });
+    });
+    exWrap.querySelectorAll('.set-log-in').forEach(el => {
+      const evName = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'change';
+      el.addEventListener(evName, e => {
+        const exId = e.target.getAttribute('data-ex');
+        const sIdx = Number(e.target.getAttribute('data-sidx'));
+        const field = e.target.getAttribute('data-field');
+        if (!Array.isArray(profile.exerciseLogs[exId])) profile.exerciseLogs[exId] = [];
+        while (profile.exerciseLogs[exId].length <= sIdx) profile.exerciseLogs[exId].push({ weight: '', reps: '', rir: 2, isPartial: false });
+        profile.exerciseLogs[exId][sIdx][field] = e.target.type === 'checkbox' ? e.target.checked : (e.target.value === '' ? '' : Number(e.target.value));
+        saveProfile(); renderAll(false);
+      });
+    });
+
+    // Fractional Volume Dashboard
+    const vol = computeFractionalVolume(wp);
+    const capBadge = document.getElementById('session-cap-badge');
+    if (vol.maxSessionMuscle.sets > 9.5) {
+      capBadge.textContent = `هشدار سقف جلسه‌ای: ${MUSCLE_LABELS[vol.maxSessionMuscle.muscle]} (${vol.maxSessionMuscle.sets} ست در یک جلسه)`;
+      capBadge.className = 'text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold';
+    } else {
+      capBadge.textContent = `توزیع جلسه‌ای بهینه (حداکثر ${vol.maxSessionMuscle.sets} ست/جلسه)`;
+      capBadge.className = 'text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold';
+    }
+
+    document.getElementById('fractional-volume-grid').innerHTML = Object.entries(MUSCLE_LABELS).map(([k, lbl]) => {
+      const s = Number((vol.weekly[k] || 0).toFixed(1));
+      const zone = s >= 10 && s <= 20 ? { txt: 'محدوده طلایی', cls: 'text-emerald-700 bg-emerald-50 border-emerald-200' }
+        : (s > 20 ? { txt: 'حجم بالا', cls: 'text-amber-700 bg-amber-50 border-amber-200' }
+        : { txt: 'نگهداری/پایه', cls: 'text-gray-600 bg-gray-100 border-gray-200' });
+      return `
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-gray-900">${lbl}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded border ${zone.cls} font-semibold">${zone.txt}</span>
+          </div>
+          <div class="text-base font-extrabold text-gray-900 mt-1">${s} <span class="text-[10px] font-normal text-gray-500">ست مؤثر</span></div>
+        </div>
+      `;
+    }).join('');
+
+    // Nutrition Tab: Dynamic TDEE Summary + Diet Break/Refeed + True-Summed Meals
+    const dynBadge = document.getElementById('dynamic-tdee-badge');
+    dynBadge.textContent = m.dyn.hasDynamic ? `TDEE واقعی فعال (${m.dyn.count} ثبت)` : `مدل پایه (${m.dyn.count}/۷ ثبت تا فعال‌سازی پویا)`;
+    dynBadge.className = m.dyn.hasDynamic ? 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold' : 'text-[11px] px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold';
+
+    document.getElementById('dynamic-tdee-summary').innerHTML = `
+      <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80"><div class="text-[10px] text-gray-500">میانگین ۷ روزه وزن (EMA)</div><div class="text-sm font-extrabold text-gray-900 mt-0.5">${m.dyn.emaNow} kg</div></div>
+      <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80"><div class="text-[10px] text-gray-500">تغییر هفتگی EMA</div><div class="text-sm font-extrabold text-gray-900 mt-0.5">${m.dyn.emaDeltaWk > 0 ? '+' : ''}${m.dyn.emaDeltaWk} kg</div></div>
+      <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80"><div class="text-[10px] text-gray-500">میانگین قدم روزانه</div><div class="text-sm font-extrabold text-gray-900 mt-0.5">${m.dyn.avgSteps.toLocaleString('fa-IR')}</div></div>
+      <div class="p-3 rounded-xl bg-gray-50 border border-gray-200/80"><div class="text-[10px] text-gray-500">سرعت هدف فاز فعلی</div><div class="text-xs font-bold text-emerald-700 mt-1">${m.weeklyRateText}</div></div>
+    `;
+
+    const adaptEl = document.getElementById('adaptation-alert');
+    if (isInCreatineWindow(profile)) {
+      adaptEl.textContent = 'پنجره اشباع کراتین (۱۴ روز اول) فعال است: نوسان افزایشی ۰.۵ تا ۱.۵ کیلوگرم وزن طبیعی است و هشدار کاهش کالری موقتاً متوقف شده است.';
+      adaptEl.className = 'p-3 rounded-xl text-xs bg-sky-50 border border-sky-200 text-sky-900';
+    } else if (profile.goal === 'cut' && m.dyn.count >= 7 && m.dyn.avgSteps <= profile.baselineSteps * 0.85) {
+      adaptEl.textContent = `افت فعالیت روزانه (NEAT): میانگین قدم‌های شما (${m.dyn.avgSteps.toLocaleString('fa-IR')}) بیش از ۱۵٪ کمتر از کف هدف است. قبل از کم کردن غذا، قدم‌ها را برگردانید.`;
+      adaptEl.className = 'p-3 rounded-xl text-xs bg-amber-50 border border-amber-200 text-amber-900';
+    } else if (m.dyn.hasDynamic && m.dyn.residualPct <= -12) {
+      adaptEl.textContent = `احتمال تطابق متابولیک (${m.dyn.residualPct}% اختلاف نسبت به TDEE تخمینی): در صورت استپ وزن، یک هفته Diet Break یا کاهش ملایم ۵٪ کالری پیشنهاد می‌شود.`;
+      adaptEl.className = 'p-3 rounded-xl text-xs bg-amber-50 border border-amber-200 text-amber-900';
+    } else {
+      adaptEl.classList.add('hidden');
+    }
+
+    // Cut Strategy Panel
+    const cutPanel = document.getElementById('cut-strategy-panel');
+    cutPanel.classList.toggle('hidden', profile.goal !== 'cut');
+    document.querySelectorAll('.diet-phase-btn').forEach(b => {
+      const active = b.getAttribute('data-phase') === profile.dietPhaseMode;
+      b.className = active
+        ? 'diet-phase-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-gray-900 text-white border-gray-900'
+        : 'diet-phase-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-white text-gray-700 border-gray-200 hover:bg-gray-50';
+    });
+    const phaseDesc = {
+      normal: 'کسری پیوسته استاندارد برای کاهش چربی با حفظ حداکثری توده عضلانی.',
+      refeed_2d: 'در ۲ روز تمرین سنگین هفته، کالری صرفاً از طریق کربوهیدرات به حد نگهداری می‌رسد (پروتئین و چربی ثابت). افزایش موقت ۰.۵–۱.۵ کیلو وزن به دلیل آب گلیکوژن طبیعی است.',
+      diet_break: '۱ تا ۲ هفته بازگشت به TDEE فعلی (نه TDEE قبل رژیم) هر ۶ تا ۱۲ هفته؛ گرسنگی را کم می‌کند و پایبندی بلندمدت را بالا می‌برد (+۱–۲ هفته به طول کل کات اضافه می‌شود).'
+    };
+    document.getElementById('diet-phase-info').textContent = phaseDesc[profile.dietPhaseMode] || phaseDesc.normal;
+
+    // Meals + True Sum Audit
+    document.getElementById('m-prot').textContent = `${m.protG}g`;
+    document.getElementById('m-prot-rule').textContent = m.protRuleLabel;
+    document.getElementById('m-carb').textContent = `${m.carbG}g`;
+    document.getElementById('m-fat').textContent = `${m.fatG}g`;
+    document.getElementById('m-fiber').textContent = `${m.fiberG}g`;
+    document.getElementById('per-meal-prot-guide').textContent = `${Math.round(profile.weight * 0.4)} تا ${Math.round(profile.weight * 0.55)} گرم`;
+
+    const act = diet.totalActual;
+    document.getElementById('meal-audit-strip').innerHTML = `
+      <span class="font-bold text-gray-800">جمع واقعی مواد برنامه:</span>
+      <div class="flex flex-wrap gap-2 text-[11px]">
+        <span class="px-2 py-0.5 rounded bg-white border border-gray-200"><strong>${Math.round(act.kcal)}</strong> / ${m.targetKcal} kcal</span>
+        <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">پروتئین: <strong>${Math.round(act.p)}g</strong></span>
+        <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">کربوهیدرات: <strong>${Math.round(act.c)}g</strong></span>
+        <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">چربی: <strong>${Math.round(act.f)}g</strong></span>
+        <span class="px-2 py-0.5 rounded bg-violet-50 text-violet-800 border border-violet-200">فیبر: <strong>${Math.round(act.fiber)}g</strong></span>
+      </div>
+    `;
+
+    const mw = document.getElementById('macro-warnings');
+    if (m.lowCarbWarning) {
+      mw.textContent = `هشدار عملکرد تمرین: کربوهیدرات روزانه به ${m.carbPerKg} گرم به ازای هر کیلوگرم وزن رسیده (زیر ۲.۲). در صورت افت توان در باشگاه، سرعت کات را ملایم‌تر کنید یا چربی را نزدیک کف هورمونی (${m.fatMinG} گرم) نگه دارید.`;
+      mw.classList.remove('hidden');
+    } else {
+      mw.classList.add('hidden');
+    }
+
+    document.getElementById('meals-container').innerHTML = diet.meals.map(meal => `
+      <div class="p-4 rounded-2xl bg-gray-50/90 border border-gray-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm text-gray-900">${meal.title}</span>
+            <span class="text-[11px] text-gray-400">ساعت ${meal.time}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="px-2 py-0.5 rounded-lg bg-white border border-gray-200 text-gray-700 font-medium">${Math.round(meal.macros.kcal)} kcal</span>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">${Math.round(meal.macros.p)}g P</span>
+            <span class="px-2 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-700">${Math.round(meal.macros.c)}g C</span>
+            <span class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700">${Math.round(meal.macros.f)}g F</span>
+          </div>
+        </div>
+        <ul class="space-y-1 text-xs text-gray-600 list-disc list-inside">
+          ${meal.items.map(it => `<li>${it}</li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+
+    const costPill = document.getElementById('cost-status-pill');
+    costPill.textContent = overBudget ? 'بیش از بودجه' : 'درون بودجه';
+    costPill.className = overBudget ? 'text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-700 border border-amber-200' : 'text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+    document.getElementById('grocery-list').innerHTML = diet.groceryRows.map(r => `
+      <li class="flex items-center justify-between gap-2 py-1 border-b border-gray-100 last:border-0">
+        <div><span class="font-semibold text-gray-800">${r.label}</span> <span class="text-gray-400">(${r.qty})</span></div>
+        <span class="font-mono text-gray-700">${r.costToman.toLocaleString('fa-IR')} ت</span>
+      </li>
+    `).join('');
+    document.getElementById('cost-weekly').textContent = `${diet.weeklyCostToman.toLocaleString('fa-IR')} تومان`;
+    document.getElementById('cost-monthly').textContent = `${Math.round(diet.monthlyCostMil * 1000000).toLocaleString('fa-IR')} تومان`;
+
+    // Supplements & Caffeine Cutoff UI (Module 6)
+    document.getElementById('rec-water').textContent = `${m.waterL} لیتر`;
+    const cBox = document.getElementById('caffeine-cutoff-box');
+    if (caff.stimSafeHeavy) {
+      cBox.className = 'p-3 rounded-xl border bg-emerald-50/70 border-emerald-200 text-emerald-900 text-xs leading-relaxed';
+      cBox.innerHTML = `<strong>کافئین کاملاً مجاز (فاصله ${caff.gapHrs} ساعت):</strong> دوز مجاز ${caff.doseMin}–${caff.doseMax}mg • آخرین زمان قهوه: ${caff.lightCutoff}`;
+    } else if (caff.stimSafeLight) {
+      cBox.className = 'p-3 rounded-xl border bg-sky-50/70 border-sky-200 text-sky-900 text-xs leading-relaxed';
+      cBox.innerHTML = `<strong>فقط کافئین ملایم (~۱۰۰mg قهوه):</strong> فاصله ${caff.gapHrs} ساعت تا خواب؛ پمپ‌های +۲۰۰mg خواب عمیق را کم می‌کنند (حد قطع پمپ: ${caff.preCutoff}).`;
+    } else {
+      cBox.className = 'p-3 rounded-xl border bg-amber-50/80 border-amber-200 text-amber-900 text-xs leading-relaxed';
+      cBox.innerHTML = `<strong>هشدار خواب (فاصله فقط ${caff.gapHrs} ساعت):</strong> کافئین الان خواب عمیق را تخریب می‌کند (حد قطع قهوه: ${caff.lightCutoff}). پیشنهاد خودکار به <strong>پمپ بدون محرک</strong> تغییر کرد.`;
+    }
+
+    const crActive = isInCreatineWindow(profile);
+    const crBtn = document.getElementById('btn-creatine-start');
+    document.getElementById('creatine-btn-lbl').textContent = crActive ? 'پنجره اشباع ۱۴ روزه کراتین: فعال' : 'تازه کراتین شروع کردم (توقف ۱۴ روزه هشدار وزن)';
+    crBtn.className = crActive
+      ? 'h-9 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition bg-emerald-600 border-emerald-600 text-white'
+      : 'h-9 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50';
+
+    document.getElementById('supps-list').innerHTML = buildSupplements(m, profile).map(s => `
+      <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="font-bold text-sm text-gray-900">${s.name}</span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full ${s.badge} font-semibold">${s.priority}</span>
+        </div>
+        <p class="text-xs text-gray-600 leading-relaxed">${s.desc}</p>
+      </div>
+    `).join('');
+
+    if (rebuildPrices) renderPriceEditor();
+    renderMeasurementsSection();
+    renderCharts(m);
+    renderSourcesTab();
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+
+  // ==================== PEER-REVIEWED SCIENTIFIC SOURCES ====================
+  const SCIENTIFIC_SOURCES = [
+    { cat: 'training', catLabel: 'تمرین', title: 'Pelland et al. (2025/2026) — Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/41343037/', use: 'مبنای محاسبه ست‌های مؤثر کسری (۱.۰× مستقیم و ۰.۵× عضلات کمکی) و نزولی شدن بازده حجم بسیار بالا.' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Schoenfeld, Ogborn & Krieger (2017) — J Sports Sci', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/', use: 'رابطه دوز-پاسخ حجم تمرینی هفتگی (+۱۰ ست در هفته برای هایپرتروفی برتر).' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Baz-Valle et al. (2022) — J Hum Kinet', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877/', use: 'تعیین محدوده طلایی ۱۲ تا ۲۰ ست مؤثر هفتگی برای ورزشکاران تمرین‌کرده.' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Robinson et al. (2024) — Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/38970765/', use: 'متارگرسیون نزدیکی به ناتوانی (RIR): هایپرتروفی در RIR پایین‌تر (۰–۲) بهتر است.' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Refalo et al. (2023) — Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/36334240/', use: 'تنظیم RIR 1–2 برای حرکات چندمفصلی جهت کنترل خستگی سیستمیک بدون افت عضله‌سازی.' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Maeo et al. (2021) — Med Sci Sports Exerc', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179/', use: 'اولویت پشت‌پا دستگاه نشسته (+۱۴٪ رشد همسترینگ در برابر +۹٪ حالت خوابیده).' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Maeo et al. (2023) — Eur J Sport Sci', url: 'https://www.researchgate.net/publication/361956092_Triceps_brachii_hypertrophy_is_substantially_greater_after_elbow_extension_training_performed_in_the_overhead_versus_neutral_arm_position', use: 'اولویت پشت‌بازو سیم‌کش بالای سر (۱.۵ برابر رشد بیشتر سر دراز پشت‌بازو).' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Kinoshita et al. (2023) — Front Physiol', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10753835/', use: 'اولویت ساق پا ایستاده (زانو صاف) برای رشد بسیار بیشتر عضله دوقلو.' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Wolf et al. (2025) — PeerJ', url: 'https://pubmed.ncbi.nlm.nih.gov/39959841/', use: 'پشتوانه گزینه ثبت جداگانه تکرارهای نیمه‌کششی (Lengthened Partials) در حرکات ایزوله.' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Singer et al. (2024) — Front Sports Act Living', url: 'https://pubmed.ncbi.nlm.nih.gov/39205815/', use: 'تنظیم تایمر استراحت (بیش از ۶۰–۹۰ ثانیه برای ایزوله و ۲–۳ دقیقه برای چندمفصلی‌ها).' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Plotkin et al. (2022) — PeerJ', url: 'https://pubmed.ncbi.nlm.nih.gov/36199287/', use: 'پشتوانه پیشرفت دوگانه پویا (DDP) — افزایش هم‌ارز تکرار و وزنه.' },
+    { cat: 'training', catLabel: 'تمرین', title: 'Bell et al. (2023) & Coleman et al. (2024) — Deloads', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/', use: 'طراحی هفته دیلود فعال (۵۰٪ ست‌ها و RIR 3–4) به‌جای قطع کامل تمرین.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Helms et al. (2014) — JISSN Contest Prep', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/', use: 'نرخ کات ۰.۵–۱.۰٪ وزن در هفته و پروتئین ۲.۳–۳.۱ گرم/کیلو FFM در دوره کات.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Iraki et al. (2019) & Helms et al. (2023) — Off-Season', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/', use: 'تنظیم مازاد کالری درصدی (+۵ تا +۱۵٪ بر اساس سابقه) به‌جای عدد ثابت.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Garthe et al. (2011, 2013) — Slow vs Fast Cut/Bulk', url: 'https://pubmed.ncbi.nlm.nih.gov/21558571/', use: 'برتری نرخ ملایم کات (~۰.۷٪/هفته) برای حفظ عضله و کنترل تجمع چربی در حجم.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Hall et al. (2011) & Trexler et al. (2014)', url: 'https://pubmed.ncbi.nlm.nih.gov/24571926/', use: 'موتور پایش TDEE پویا با میانگین ۷ روزه وزن (EMA)، کف قدم (NEAT) و هشدار تطابق متابولیک.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Morton et al. (2018) — Br J Sports Med', url: 'https://pubmed.ncbi.nlm.nih.gov/28698222/', use: 'محدوده ۱.۶ تا ۲.۲ گرم/کیلوگرم پروتئین روزانه برای بیشینه عضله‌سازی.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Trommelen et al. (2023) — Cell Reports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10772463/', use: 'رد افسانه سقف جذب ۳۰ گرم پروتئین در هر وعده و اولویت مجموع روزانه.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Whittaker & Wu (2021) — J Steroid Biochem', url: 'https://pubmed.ncbi.nlm.nih.gov/33741447/', use: 'قفل کردن کف ایمن چربی روزانه (≥۲۰٪ کالری یا ۰.۵g/kg) برای سلامت هورمونی.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Peos et al. (2021 ICECAP) & Siedler et al. (2023)', url: 'https://pubmed.ncbi.nlm.nih.gov/33587549/', use: 'طراحی حالت Diet Break و ریفید ۲ روزه برای مدیریت گرسنگی و پایبندی در کات.' },
+    { cat: 'nutrition', catLabel: 'تغذیه', title: 'Barakat et al. (2020) — Strength Cond J', url: 'https://www.ovid.com/jnls/nsca-scj/abstract/10.1519/ssc.0000000000000584~body-recomposition-can-trained-individuals-build-muscle-and', use: 'قوانین حالت ریکامپ (کسری ملایم + پروتئین بالا + ارزیابی با کمر و قدرت).' },
+    { cat: 'supps', catLabel: 'مکمل', title: 'Kreider et al. (2017, 2025) — ISSN Creatine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11983583/', use: 'دوز ۰.۰۴g/kg کراتین (۳–۵ گرم/روز)، تایید ایمنی در ۶۸۵ کارآزمایی و پنجره اشباع ۱۴ روزه.' },
+    { cat: 'supps', catLabel: 'مکمل', title: 'Guest et al. (2021) & Gardiner et al. (2023)', url: 'https://pubmed.ncbi.nlm.nih.gov/36870101/', use: 'دوز ۳–۶mg/kg کافئین و ماشین‌حساب قطع کافئین (۸.۸ و ۱۳.۲ ساعت قبل خواب).' },
+    { cat: 'supps', catLabel: 'مکمل', title: 'Jäger et al. (2025) — ISSN Omega-3', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11737053/', use: 'هدف‌گذاری بر پایه مجموع EPA+DHA (≥۱.۴ گرم/روز) نه وزن کل کپسول روغن ماهی.' },
+    { cat: 'supps', catLabel: 'مکمل', title: 'Wolfe (2017), Clemesha (2020), Candow (2001) — Tier F', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5568273/', use: 'هشدار صرفه‌جویی بودجه علیه BCAA جداگانه، تست‌بوسترهای گیاهی و گلوتامین.' },
+    { cat: 'recovery', catLabel: 'ریکاوری', title: 'Lamon et al. (2021) & Knowles et al. (2018) — Sleep', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7785053/', use: 'هشدار افت ۱۸٪ سنتز پروتئین زیر ۵ ساعت خواب و افت توان چندمفصلی در بدهی خواب ۳ روزه.' },
+    { cat: 'recovery', catLabel: 'ریکاوری', title: 'Hooper et al. (1995) — Med Sci Sports Exerc', url: 'https://pubmed.ncbi.nlm.nih.gov/7898325/', use: 'پایش روزانه آمادگی ذهنی و جسمی (Hooper Index: خواب، خستگی، استرس، کوفتگی).' },
+    { cat: 'recovery', catLabel: 'ترکیب بدن', title: 'Kouri et al. (1995) & WHtR (Frontiers 2026)', url: 'https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2026.1768569/full', use: 'بازه خطای FFMI، شرط BF≤۱۵٪ و نسبت کمر به قد (WHtR < 0.50) برای کنترل چربی شکمی.' }
+  ];
+
+  let activeSourceCat = 'all';
+  function renderSourcesTab() {
+    const grid = document.getElementById('sources-grid');
+    if (!grid) return;
+    const filtered = activeSourceCat === 'all' ? SCIENTIFIC_SOURCES : SCIENTIFIC_SOURCES.filter(s => s.cat === activeSourceCat);
+    grid.innerHTML = filtered.map(s => `
+      <div class="p-4 rounded-2xl bg-gray-50/90 border border-gray-200/80 flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700 font-semibold">${s.catLabel}</span>
+            <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1">مشاهده مقاله ↗</a>
+          </div>
+          <div class="font-bold text-xs text-gray-900" dir="ltr">${s.title}</div>
+          <p class="text-xs text-gray-600 mt-1.5 leading-relaxed">${s.use}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ==================== REST TIMER ====================
+  let restInterval = null;
+  let restLeft = 90;
+  function playBeep() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.frequency.value = 880;
+      g.gain.setValueAtTime(0.16, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
+  }
+  function updateTimerDisplay() {
+    const mm = String(Math.floor(restLeft / 60)).padStart(2, '0');
+    const ss = String(restLeft % 60).padStart(2, '0');
+    document.getElementById('rest-display').textContent = `${mm}:${ss}`;
+  }
+  function startRestTimer(sec) {
+    if (restInterval) clearInterval(restInterval);
+    restLeft = sec; updateTimerDisplay();
+    restInterval = setInterval(() => {
+      restLeft--; updateTimerDisplay();
+      if (restLeft <= 0) { clearInterval(restInterval); restInterval = null; playBeep(); showToast('زمان استراحت تمام شد — آماده ست بعدی!'); }
+    }, 1000);
+  }
+
+  // ==================== BIND EVENTS ====================
+  function bindEvents() {
+    document.querySelectorAll('#main-tabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#main-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
+        renderAll(false);
+      });
+    });
+
+    document.querySelectorAll('.pill-choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const field = btn.getAttribute('data-field');
+        const val = btn.getAttribute('data-val');
+        profile[field] = field === 'days' ? Number(val) : val;
+        if (field === 'days') profile.activeDayIdx = 0;
+        if (field === 'goal' && val !== 'cut') profile.dietPhaseMode = 'normal';
+        saveProfile(); renderAll(false);
+      });
+    });
+
+    document.getElementById('bf-mode-slider').addEventListener('click', () => { profile.bfMode = 'slider'; saveProfile(); renderAll(false); });
+    document.getElementById('bf-mode-navy').addEventListener('click', () => { profile.bfMode = 'navy'; saveProfile(); renderAll(false); });
+
+    const numBindings = [
+      ['in-age', 'age'], ['in-height', 'height'], ['in-weight', 'weight'],
+      ['in-bf', 'bf'], ['in-neck', 'neck'], ['in-waist', 'waist'], ['in-hip', 'hip'],
+      ['in-wrist', 'wrist'], ['in-ankle', 'ankle'], ['in-budget', 'budget'], ['in-baseline-steps', 'baselineSteps']
+    ];
+    numBindings.forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', e => {
+        const v = Number(e.target.value);
+        if (!isNaN(v) && v > 0) { profile[key] = v; saveProfile(); renderAll(false); }
+      });
+    });
+
+    ['in-env', 'in-priority', 'in-activity', 'in-exp', 'in-bmr-model'].forEach(id => {
+      const map = { 'in-env': 'env', 'in-priority': 'priority', 'in-activity': 'activity', 'in-exp': 'exp', 'in-bmr-model': 'bmrModel' };
+      document.getElementById(id).addEventListener('change', e => {
+        const key = map[id];
+        profile[key] = key === 'activity' ? Number(e.target.value) : e.target.value;
+        saveProfile(); renderAll(false);
+      });
+    });
+
+    const checkBindings = [
+      ['inj-back', 'injBack'], ['inj-shoulder', 'injShoulder'], ['inj-knee', 'injKnee'],
+      ['in-lactose', 'lactose'], ['in-nosupp', 'nosupp'],
+      ['in-noredmeat', 'noRedMeat'], ['in-nochicken', 'noChicken'], ['in-presleep', 'preSleepProtein']
+    ];
+    checkBindings.forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('change', e => { profile[key] = e.target.checked; saveProfile(); renderAll(false); });
+    });
+
+    // Hooper & Sleep sliders
+    document.getElementById('in-sleep-hrs').addEventListener('input', e => { profile.sleepToday = Number(e.target.value); saveProfile(); renderAll(false); });
+    [['in-h-sleep', 'sleep'], ['in-h-fatigue', 'fatigue'], ['in-h-stress', 'stress'], ['in-h-doms', 'doms']].forEach(([id, k]) => {
+      document.getElementById(id).addEventListener('input', e => { profile.hooperToday[k] = Number(e.target.value); saveProfile(); renderAll(false); });
+    });
+    document.getElementById('btn-save-readiness').addEventListener('click', () => {
+      const today = new Date().toLocaleDateString('fa-IR');
+      profile.dailyCheckins.push({ date: today, weight: profile.weight, intakeKcal: 0, steps: profile.baselineSteps, sleepHrs: profile.sleepToday, hooper: { ...profile.hooperToday } });
+      saveProfile(); renderAll(false); showToast('شاخص آمادگی و خواب امروز ثبت شد');
+    });
+    document.getElementById('btn-toggle-deload').addEventListener('click', () => {
+      profile.deloadActive = !profile.deloadActive; saveProfile(); renderAll(false);
+      showToast(profile.deloadActive ? 'هفته دیلود فعال شد (۵۰٪ ست‌ها، RIR 3-4)' : 'بازگشت به هفته تمرینی عادی');
+    });
+
+    // Post-session RP micro-check
+    document.getElementById('btn-save-session-fb').addEventListener('click', () => {
+      const soreness = document.getElementById('fb-soreness').value;
+      const pump = document.getElementById('fb-pump').value;
+      const jointStress = Number(document.getElementById('fb-joint').value);
+      profile.sessionFeedback.push({ date: new Date().toLocaleDateString('fa-IR'), dayIdx: profile.activeDayIdx, soreness, pump, jointStress });
+      saveProfile();
+      const adv = document.getElementById('session-fb-advice');
+      adv.classList.remove('hidden');
+      if (jointStress >= 2) adv.textContent = 'توصیه اتورگولاسیون: فشار مفصلی بالا ثبت شد — در صورت تکرار در جلسه بعد، حرکت جایگزین ایمن را انتخاب کنید.';
+      else if (soreness === 'still_sore') adv.textContent = 'توصیه اتورگولاسیون: عضله هنوز از جلسه قبل کوفته است — هفته بعد ست جدیدی اضافه نکنید.';
+      else adv.textContent = 'توصیه اتورگولاسیون: ریکاوری مناسب است — آماده پیشرفت وزنه‌ای/تکراری در جلسه بعد هستید.';
+      showToast('بازخورد پایان جلسه ذخیره شد');
+    });
+
+    // Dynamic TDEE Daily Check-In
+    document.getElementById('btn-log-checkin').addEventListener('click', () => {
+      const w = Number(document.getElementById('ci-weight').value) || profile.weight;
+      const kcal = Number(document.getElementById('ci-kcal').value) || 0;
+      const steps = Number(document.getElementById('ci-steps').value) || profile.baselineSteps;
+      profile.weight = w;
+      profile.dailyCheckins.push({ date: new Date().toLocaleDateString('fa-IR'), weight: w, intakeKcal: kcal, steps, sleepHrs: profile.sleepToday, hooper: { ...profile.hooperToday } });
+      saveProfile(); renderAll(false); showToast('چک‌این روزانه در روند ۷ روزه (EMA) ثبت شد');
+    });
+
+    // Cut Diet Break / Refeed buttons
+    document.querySelectorAll('.diet-phase-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        profile.dietPhaseMode = b.getAttribute('data-phase'); saveProfile(); renderAll(false);
+        showToast('حالت فاز رژیم به‌روزرسانی شد');
+      });
+    });
+
+    // Caffeine times & Creatine saturation toggle
+    document.getElementById('in-workout-time').addEventListener('change', e => { profile.workoutTime = e.target.value; saveProfile(); renderAll(false); });
+    document.getElementById('in-bedtime').addEventListener('change', e => { profile.bedtime = e.target.value; saveProfile(); renderAll(false); });
+    document.getElementById('btn-creatine-start').addEventListener('click', () => {
+      profile.creatineStartDate = isInCreatineWindow(profile) ? null : new Date().toISOString();
+      saveProfile(); renderAll(false);
+      showToast(profile.creatineStartDate ? 'پنجره ۱۴ روزه اشباع کراتین فعال شد' : 'پنجره اشباع کراتین غیرفعال شد');
+    });
+
+    document.getElementById('btn-preset-beginner').addEventListener('click', () => {
+      profile = { ...profile, gender: 'male', age: 21, height: 179, weight: 63, bfMode: 'slider', bf: 13, wrist: 16.5, ankle: 21.5, goal: 'bulk', days: 3, budget: 14.0, exp: 'new', injBack: false, injShoulder: false, injKnee: false };
+      saveProfile(); renderAll(false); showToast('مثال «تازه‌کار لاغر با بودجه اقتصادی» بارگذاری شد');
+    });
+    document.getElementById('btn-preset-overweight').addEventListener('click', () => {
+      profile = { ...profile, gender: 'male', age: 28, height: 176, weight: 92, bfMode: 'navy', neck: 40, waist: 99, wrist: 18.0, ankle: 23.5, goal: 'cut', days: 4, budget: 21.0, exp: 'new', injKnee: true };
+      saveProfile(); renderAll(false); showToast('مثال «کاهش چربی + ایمنی زانو» بارگذاری شد');
+    });
+
+    const panel = document.getElementById('profile-panel');
+    document.getElementById('btn-toggle-panel').addEventListener('click', () => panel.classList.add('hidden'));
+    document.getElementById('btn-open-profile').addEventListener('click', () => {
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) panel.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('btn-toggle-prices').addEventListener('click', () => document.getElementById('prices-drawer').classList.toggle('hidden'));
+    document.getElementById('btn-reset-prices').addEventListener('click', () => {
+      profile.prices = Object.fromEntries(Object.entries(DEFAULT_PRICES).map(([k, v]) => [k, v.price]));
+      saveProfile(); renderAll(true); showToast('قیمت‌های پیش‌فرض بازنشانی شد');
+    });
+    document.getElementById('btn-swap-meals').addEventListener('click', () => { profile.mealVariant = (profile.mealVariant + 1) % 2; saveProfile(); renderAll(false); showToast('تنوع وعده‌های غذایی تغییر کرد'); });
+
+    document.querySelectorAll('.timer-preset').forEach(btn => btn.addEventListener('click', () => startRestTimer(Number(btn.getAttribute('data-sec')))));
+    document.getElementById('btn-timer-stop').addEventListener('click', () => { if (restInterval) { clearInterval(restInterval); restInterval = null; } restLeft = 90; updateTimerDisplay(); });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'fitgenesis_v4_backup.json';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast('فایل بکاپ v4 دانلود شد');
+    });
+    document.getElementById('in-import-json').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          profile = { ...defaultProfile, ...data, schemaVersion: 4, prices: { ...defaultProfile.prices, ...(data.prices || {}) }, exerciseLogs: migrateLogs(data.exerciseLogs) };
+          saveProfile(); renderAll(true); showToast('اطلاعات با موفقیت بازیابی شد');
+        } catch (err) { showToast('فایل بکاپ معتبر نیست'); }
+      };
+      reader.readAsText(file);
+    });
+
+    document.querySelectorAll('.m-input').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const key = e.target.getAttribute('data-mkey');
+        const val = Number(e.target.value);
+        if (!isNaN(val) && val > 0) { profile[key] = val; saveProfile(); renderAll(false); }
+      });
+    });
+
+    document.getElementById('btn-save-snapshot').addEventListener('click', () => {
+      profile.measureHistory.push({
+        date: new Date().toLocaleDateString('fa-IR'),
+        wrist: profile.wrist, arm: profile.arm, forearm: profile.forearm, chest: profile.chest,
+        shoulders: profile.shoulders, waist: profile.waist, hip: profile.hip, thigh: profile.thigh, calf: profile.calf, neck: profile.neck
+      });
+      saveProfile(); renderAll(false); showToast('اسنپ‌شات سایزهای امروز ثبت شد');
+    });
+
+    document.querySelectorAll('.src-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSourceCat = btn.getAttribute('data-cat');
+        document.querySelectorAll('.src-filter-btn').forEach(b => {
+          const on = b.getAttribute('data-cat') === activeSourceCat;
+          b.className = on
+            ? 'src-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 text-white'
+            : 'src-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200';
+        });
+        renderSourcesTab();
+      });
+    });
+
+    const footerBtn = document.getElementById('btn-footer-sources');
+    if (footerBtn) {
+      footerBtn.addEventListener('click', () => {
+        const srcTabBtn = document.querySelector('#main-tabs .tab-btn[data-tab="sources"]');
+        if (srcTabBtn) { srcTabBtn.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      });
+    }
+
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+  }
+
+  window.onload = function() {
+    bindEvents();
+    renderAll(true);
+  };
+})();
+</script>
+</body>
+</html>
