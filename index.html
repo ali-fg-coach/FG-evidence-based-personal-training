@@ -4,7 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#ffffff" />
-<meta name="description" content="مربی هوشمند بدنسازی طبیعی مبتنی بر مقالات معتبر علمی — حجم کسری، TDEE پویا، محاسبه هزینه واقعی و ریکاوری" />
+<meta name="description" content="مربی هوشمند بدنسازی نچرال بر پایه ۲۸ مقاله علمی" />
+  <meta property="og:title" content="FG — مربی هوشمند تو" />
+  <meta property="og:description" content="مربی هوشمند بدنسازی نچرال بر پایه ۲۸ مقاله علمی" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <link rel="manifest" href="manifest.json" />
 <title>FG — مربی هوشمند تو</title>
@@ -520,7 +522,7 @@
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h3 class="font-bold text-gray-900 text-base">نمودار رشد واقع‌بینانه ۴ ساله (بدنسازی طبیعی)</h3>
+              <h3 class="font-bold text-gray-900 text-base">نمودار رشد واقع‌بینانه ۴ ساله (بدنسازی نچرال)</h3>
               <p class="text-xs text-gray-500">بر اساس مدل Lyle McDonald / Alan Aragon</p>
             </div>
             <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">سال اول = سریع‌ترین جهش</span>
@@ -1119,7 +1121,7 @@
 </main>
 
 <footer class="max-w-7xl mx-auto px-4 sm:px-6 mt-8 pt-5 border-t border-gray-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 no-print">
-  <div>FG — مربی هوشمند بدنسازی طبیعی • محاسبات کاملاً محلی در مرورگر (بدون ارسال داده به سرور)</div>
+  <div>FG — مربی هوشمند بدنسازی نچرال • محاسبات کاملاً محلی در مرورگر (بدون ارسال داده به سرور)</div>
   <button id="btn-footer-sources" class="text-emerald-700 hover:underline font-semibold">مشاهده فهرست مقالات علمی (PubMed / PMC)</button>
 </footer>
 
@@ -2403,7 +2405,7 @@
       </div>
     `).join('');
     document.getElementById('gen-caveat').textContent = profile.gender === 'female'
-      ? 'نکته علمی: مدل Casey Butt بر پایه قهرمانان طبیعی مرد ساخته شده و اعداد بانوان صرفاً بازه مرجع تقریبی (±۶٪) هستند. خطای ±۳.۵٪ روش نواری در بازه FFMI لحاظ شده است.'
+      ? 'نکته علمی: مدل Casey Butt بر پایه قهرمانان نچرال مرد ساخته شده و اعداد بانوان صرفاً بازه مرجع تقریبی (±۶٪) هستند. خطای ±۳.۵٪ روش نواری در بازه FFMI لحاظ شده است.'
       : `نکته علمی: اعداد سقف ژنتیکی یک بازه مرجع تاریخی (±۶٪) هستند نه عدد قطعی. ${!m.ffmiEligible ? 'در درصد چربی بالای ۱۵٪ شاخص FFMI به‌طور مصنوعی بالاتر نشان داده می‌شود و معیار دقیق سقف طبیعی نیست.' : 'در درصد چربی زیر ۱۵٪ شاخص FFMI تصویر واقع‌بینانه‌تری از فاصله تا سقف طبیعی می‌دهد.'}`;
 
     // Readiness & Deload UI (Module 4)

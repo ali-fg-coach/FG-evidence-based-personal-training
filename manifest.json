@@ -1,7 +1,7 @@
 {
   "name": "FG — Evidence-Based Natural Bodybuilding Coach",
   "short_name": "FG Coach",
-  "description": "Evidence-based natural hypertrophy, dynamic TDEE, fractional set volume, and nutrition cost-modeling web app.",
+  "description": "مربی هوشمند بدنسازی نچرال بر پایه ۲۸ مقاله علمی",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f7f7f8",
