@@ -1,5 +1,6 @@
 # FG — Evidence-Based Natural Bodybuilding Coach (`v4`)
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-111827?logo=githubpages&logoColor=white)](https://ali-fg-coach.github.io/FG-evidence-based-personal-training/)
 [![HTML5](https://img.shields.io/badge/HTML5-Single--File-E34F26?logo=html5&logoColor=white)](./index.html)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.4-FF6384?logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
@@ -7,7 +8,7 @@
 
 A zero-backend, RTL Persian **evidence-based natural hypertrophy, nutrition, and recovery web application** built as a single-file client-side app (`index.html`). Every training, nutrition, anthropometric, and supplement algorithm is anchored to peer-reviewed sports science literature (28+ PubMed / PMC / ISSN citations integrated directly inside the app's **Scientific References** tab).
 
-> **Live Demo:** `https://<your-github-username>.github.io/<your-repo-name>/` *(enable GitHub Pages in Settings → Pages)*
+> **Live Web App:** [https://ali-fg-coach.github.io/FG-evidence-based-personal-training/](https://ali-fg-coach.github.io/FG-evidence-based-personal-training/)
 
 ---
 
@@ -32,6 +33,11 @@ A zero-backend, RTL Persian **evidence-based natural hypertrophy, nutrition, and
 6. **Tiered Supplements & Caffeine Sleep-Cutoff Calculator (`Module 6`)**
    - Auto-calculates weight-scaled creatine (`0.04 g/kg`) with a **14-day saturation weight-spike pause**.
    - Computes **Gardiner (2023)** caffeine bedtime cutoffs (`-8.8h` coffee / `-13.2h` pre-workout) and automatically switches late-evening lifters to a **Stim-Free** recommendation, while flagging refuted Tier F supplements (BCAAs, herbal T-boosters, glutamine).
+7. **Clinical & Orthopedic Safety Guardrails (`Module 7` — 10 Presets + Custom Entry)**
+   - **Acute Red-Flag Stop Gate:** Flags acute symptoms (renal colic, fever, hematuria, or post-op non-union recovery) with a prominent stop-training/supplement banner across all tabs.
+   - **5 Metabolic & Medical Filters:** Auto-adjusts macros, meal ingredients, and supplement rules for **Kidney Stones** (`1.8 g/kg` protein ceiling, low-oxalate breakfast swap replacing peanut butter with olive oil/low-sodium dairy, `3.5–4L` hydration + citrate cue, creatine caution & high-dose Vitamin C warning), **Hypertension** (stim-free swap, `<1,500–2,000 mg` sodium, Valsalva breathing cue), **Insulin Resistance / Prediabetes** (`≥32 g` fiber floor, peri-workout carb timing), **GERD**, and **Anemia / Iron Deficiency**.
+   - **5 Orthopedic & Physical Filters:** Automatically swaps high-risk movements inside the workout engine for **Lumbar Disc / Low Back** (axial-load swaps + McGill Big 3 cue), **Knee Pain / PFPS**, **Shoulder Impingement**, **Femoral Hardware / Prior Fracture** (radiographic-union clearance reminder, zero-impact/plyometric removal, controlled `10–15` rep `RIR 2–3` swaps), and **Wrist / Elbow Tendinopathy**.
+   - **Custom Manual Limitations:** Users can add arbitrary custom medical or orthopedic notes that persist in `localStorage` and surface as live safety banners across Training, Nutrition, and Supplements.
 
 ---
 
