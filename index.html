@@ -272,7 +272,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-[11px] text-gray-500 mb-1">دور مچ دست (cm)</label>
             <input id="in-wrist" type="number" min="13" max="24" step="0.5" value="17.5" class="custom-input text-center font-semibold" />
@@ -280,6 +280,10 @@
           <div>
             <label class="block text-[11px] text-gray-500 mb-1">دور مچ پا (cm)</label>
             <input id="in-ankle" type="number" min="17" max="32" step="0.5" value="22.5" class="custom-input text-center font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">طول بال / دست‌ها (cm)</label>
+            <input id="in-wingspan" type="number" min="130" max="230" step="0.5" value="180" class="custom-input text-center font-semibold" />
           </div>
         </div>
       </div>
@@ -341,8 +345,10 @@
             <label class="block text-[11px] text-gray-500 mb-1">سابقه تمرین</label>
             <select id="in-exp" class="custom-input">
               <option value="new" selected>تازه‌کار (۰–۶ ماه)</option>
-              <option value="novice">مبتدی (۶–۱۲ ماه)</option>
-              <option value="inter">نیمه‌حرفه‌ای (۱–۲ سال)</option>
+              <option value="novice">مبتدی (۶ ماه تا ۲ سال)</option>
+              <option value="inter">متوسط (۲ تا ۴ سال)</option>
+              <option value="adv">پیشرفته (۴ تا ۶ سال)</option>
+              <option value="elite">حرفه‌ای / الیت (+۶ سال)</option>
             </select>
           </div>
         </div>
@@ -572,6 +578,8 @@
           </div>
         </div>
 
+        <div id="ape-index-box" class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200/80 text-xs text-indigo-950 leading-relaxed"></div>
+
         <div>
           <div class="text-xs font-semibold text-gray-700 mb-2">سقف سایز طبیعی عضلات (در چربی ~۱۰٪ بدون پمپ):</div>
           <div class="grid grid-cols-3 gap-2 text-center" id="gen-measurements"></div>
@@ -773,6 +781,68 @@
   <!-- TAB 2: WORKOUT + FRACTIONAL VOLUME + HOOPER READINESS + DDP LOGGER (v4) -->
   <section id="tab-workout" class="tab-pane hidden space-y-5">
     <div id="workout-guardrail-banner" class="hidden space-y-2"></div>
+
+    <!-- PR / 1RM Tracker & Personalized Working Weight Calibration -->
+    <div class="card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-bold text-gray-900 text-base">ثبت رکوردها (PR / 1RM) و کالیبراسیون وزنه مناسب</h3>
+            <span id="strength-level-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">تخمین بر اساس وزن و سابقه</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-0.5">رکورد یا آخرین ست سنگین هر حرکت پایه را وارد کن تا وزنه پیشنهادی تمام حرکات برنامه دقیقاً برای سطح قدرت تو محاسبه شود.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+        <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+          <div class="font-bold text-gray-800 flex justify-between"><span>پرس سینه</span><span id="pr-e1rm-bench" class="text-emerald-700 font-extrabold">—</span></div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="pr-w-bench" type="number" min="0" max="300" step="2.5" placeholder="وزنه kg" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="bench" data-f="w" />
+            <input id="pr-r-bench" type="number" min="1" max="15" step="1" placeholder="تکرار" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="bench" data-f="reps" />
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+          <div class="font-bold text-gray-800 flex justify-between"><span>اسکوات / پرس پا</span><span id="pr-e1rm-squat" class="text-emerald-700 font-extrabold">—</span></div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="pr-w-squat" type="number" min="0" max="400" step="2.5" placeholder="وزنه kg" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="squat" data-f="w" />
+            <input id="pr-r-squat" type="number" min="1" max="15" step="1" placeholder="تکرار" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="squat" data-f="reps" />
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+          <div class="font-bold text-gray-800 flex justify-between"><span>ددلیفت / RDL</span><span id="pr-e1rm-rdl" class="text-emerald-700 font-extrabold">—</span></div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="pr-w-rdl" type="number" min="0" max="400" step="2.5" placeholder="وزنه kg" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="rdl" data-f="w" />
+            <input id="pr-r-rdl" type="number" min="1" max="15" step="1" placeholder="تکرار" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="rdl" data-f="reps" />
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+          <div class="font-bold text-gray-800 flex justify-between"><span>پرس سرشانه</span><span id="pr-e1rm-ohp" class="text-emerald-700 font-extrabold">—</span></div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="pr-w-ohp" type="number" min="0" max="200" step="2.5" placeholder="وزنه kg" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="ohp" data-f="w" />
+            <input id="pr-r-ohp" type="number" min="1" max="15" step="1" placeholder="تکرار" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="ohp" data-f="reps" />
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+          <div class="font-bold text-gray-800 flex justify-between"><span>زیربغل / لت</span><span id="pr-e1rm-row" class="text-emerald-700 font-extrabold">—</span></div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="pr-w-row" type="number" min="0" max="250" step="2.5" placeholder="وزنه kg" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="row" data-f="w" />
+            <input id="pr-r-row" type="number" min="1" max="15" step="1" placeholder="تکرار" class="pr-in custom-input !py-1.5 text-center text-xs" data-pr="row" data-f="reps" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom PR Log Entry -->
+      <div class="pt-2 border-t border-gray-100">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="custom-pr-name" type="text" placeholder="ثبت رکورد حرکت دلخواه (مثلاً: بارفیکس با وزنه، جلوبازو هالتر)" class="sm:col-span-5 px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white outline-none" />
+          <input id="custom-pr-w" type="number" min="1" max="500" step="0.5" placeholder="وزنه (kg)" class="sm:col-span-2 px-2 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 text-center" />
+          <input id="custom-pr-r" type="number" min="1" max="30" step="1" placeholder="تکرار" class="sm:col-span-2 px-2 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 text-center" />
+          <button id="btn-add-custom-pr" type="button" class="sm:col-span-3 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">+ ثبت رکورد شخصی (PR)</button>
+        </div>
+        <div id="custom-pr-list" class="flex flex-wrap gap-2 mt-2"></div>
+      </div>
+    </div>
     <!-- Daily Sleep & Hooper Readiness Check-In + Reactive Deload Control -->
     <div class="card p-5 space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1260,6 +1330,15 @@
     hip: 96,
     wrist: 17.5,
     ankle: 22.5,
+    wingspan: 180,
+    prs: {
+      bench: { w: '', reps: 5 },
+      squat: { w: '', reps: 5 },
+      rdl: { w: '', reps: 5 },
+      ohp: { w: '', reps: 5 },
+      row: { w: '', reps: 8 }
+    },
+    customPrs: [],
     arm: 34.5,
     forearm: 28.5,
     chest: 98.0,
@@ -1437,9 +1516,11 @@
     let weeklyRateText = 'ثبات وزن + کاهش کمر';
 
     if (p.goal === 'bulk') {
-      if (p.exp === 'new') { ratePct = 0.12; weeklyRateText = '+۰.۳۵ تا ۰.۵٪ وزن/هفته'; }
-      else if (p.exp === 'novice') { ratePct = 0.09; weeklyRateText = '+۰.۲۵ تا ۰.۳۵٪ وزن/هفته'; }
-      else { ratePct = 0.06; weeklyRateText = '+۰.۱۵ تا ۰.۲۵٪ وزن/هفته'; }
+      if (p.exp === 'new') { ratePct = 0.12; weeklyRateText = '+۰.۳۵ تا ۰.۵٪ وزن/هفته (تازه‌کار)'; }
+      else if (p.exp === 'novice') { ratePct = 0.09; weeklyRateText = '+۰.۲۵ تا ۰.۳۵٪ وزن/هفته (مبتدی)'; }
+      else if (p.exp === 'inter') { ratePct = 0.07; weeklyRateText = '+۰.۱۵ تا ۰.۲۵٪ وزن/هفته (متوسط ۲–۴ سال)'; }
+      else if (p.exp === 'adv') { ratePct = 0.055; weeklyRateText = '+۰.۱۰ تا ۰.۱۸٪ وزن/هفته (پیشرفته ۴–۶ سال)'; }
+      else { ratePct = 0.045; weeklyRateText = '+۰.۰۸ تا ۰.۱۲٪ وزن/هفته (حرفه‌ای +۶ سال)'; }
       goalLabel = `مازاد +${Math.round(ratePct * 100)}% (حجم خشک علمی)`;
     } else if (p.goal === 'cut') {
       const isLean = p.gender === 'male' ? bf <= 15 : bf <= 23;
@@ -1545,7 +1626,8 @@
 
     const remainingGain = Math.max(1.5, maxLbmKg - lbm);
     const yr1Rate = p.gender === 'male' ? 9.0 : 4.5;
-    const expScale = p.exp === 'new' ? 1.0 : (p.exp === 'novice' ? 0.65 : 0.4);
+    const expScaleMap = { new: 1.0, novice: 0.72, inter: 0.48, adv: 0.30, elite: 0.18 };
+    const expScale = expScaleMap[p.exp] ?? 0.48;
     const g1 = Math.min(remainingGain * 0.45, yr1Rate * expScale);
     const g2 = Math.min((remainingGain - g1) * 0.42, g1 * 0.52);
     const g3 = Math.min((remainingGain - g1 - g2) * 0.4, g2 * 0.55);
@@ -1619,6 +1701,19 @@
 
   function adaptExercise(ex, p) {
     let out = { ...ex };
+    // Training-Age Volume & RIR Calibration (5 tiers: 0-6m up to 6+ yrs)
+    if (p.exp === 'new') {
+      out.setsNum = Math.max(2, out.setsNum - 1);
+      out.targetRirMin = Math.max(2, out.targetRirMin || 2);
+      out.targetRirMax = Math.max(3, out.targetRirMax || 3);
+    } else if (p.exp === 'adv') {
+      if (out.type === 'compound') out.setsNum = Math.min(5, out.setsNum + 1);
+      out.targetRirMin = Math.max(0, (out.targetRirMin || 1) - 1);
+    } else if (p.exp === 'elite') {
+      out.setsNum = Math.min(5, out.setsNum + 1);
+      out.targetRirMin = 0;
+      out.targetRirMax = Math.min(1, out.targetRirMax || 1);
+    }
     if (p.goal === 'cut' && out.setsNum >= 4) out.setsNum = 3;
 
     // Injury substitutions
@@ -2254,7 +2349,8 @@
     const waistIdeal = h * (isMale ? 0.445 : 0.415);
     const hipIdeal = isMale ? chestMax * 0.85 : h * 0.555;
 
-    const yr1Frac = p.exp === 'new' ? 0.42 : (p.exp === 'novice' ? 0.28 : 0.18);
+    const yr1FracMap = { new: 0.42, novice: 0.30, inter: 0.20, adv: 0.13, elite: 0.08 };
+    const yr1Frac = yr1FracMap[p.exp] ?? 0.20;
 
     const growable = [
       { key: 'shoulders', label: 'دور سرشانه', cur: Number(p.shoulders) || 116, max: shouldersMax },
@@ -2495,7 +2591,7 @@
     document.getElementById('bf-navy-box').classList.toggle('hidden', profile.bfMode !== 'navy');
     document.getElementById('bf-mode-slider').className = profile.bfMode === 'slider' ? 'px-2 py-1 rounded-md font-semibold bg-white text-gray-900 shadow-sm' : 'px-2 py-1 rounded-md font-medium text-gray-500';
     document.getElementById('bf-mode-navy').className = profile.bfMode === 'navy' ? 'px-2 py-1 rounded-md font-semibold bg-white text-gray-900 shadow-sm' : 'px-2 py-1 rounded-md font-medium text-gray-500';
-    syncVal('in-wrist', profile.wrist); syncVal('in-ankle', profile.ankle);
+    syncVal('in-wrist', profile.wrist); syncVal('in-ankle', profile.ankle); syncVal('in-wingspan', profile.wingspan || profile.height);
     syncVal('in-env', profile.env); syncVal('in-priority', profile.priority); syncVal('in-activity', profile.activity); syncVal('in-exp', profile.exp);
     document.getElementById('inj-back').checked = profile.injBack;
     document.getElementById('inj-shoulder').checked = profile.injShoulder;
@@ -2656,6 +2752,10 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
+              ${(() => {
+                const rec = estimateWorkingWeight(ex, profile);
+                return `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold" title="${rec.note}">🏋️ ${rec.label}</span>`;
+              })()}
               <span class="px-2.5 py-1 rounded-lg bg-gray-900 text-white font-bold">${ex.setsNum} × ${ex.minRep}-${ex.maxRep}</span>
               <span class="px-2 py-1 rounded-lg bg-gray-100 text-gray-700 font-medium">${ex.rir}</span>
               <span class="px-2 py-1 rounded-lg bg-gray-100 text-gray-600">تمپو ${ex.tempo}</span>
@@ -2849,6 +2949,7 @@
     if (rebuildPrices) renderPriceEditor();
     renderMeasurementsSection();
     renderCharts(m);
+    renderPrAndApeIndex();
     renderSafetyGuardrails();
     renderSourcesTab();
     if (window.lucide) window.lucide.createIcons();
@@ -2888,6 +2989,180 @@
   ];
 
   let activeSourceCat = 'all';
+
+  function calcE1RM(w, reps) {
+    const wt = Number(w), rp = Number(reps);
+    if (!wt || wt <= 0 || !rp || rp <= 0) return 0;
+    if (rp === 1) return Math.round(wt * 2) / 2;
+    const effR = Math.min(12, rp);
+    return Math.round((wt * (1 + effR / 30)) * 2) / 2;
+  }
+
+  function roundLoad(val, isDb = false) {
+    const step = isDb ? 2 : 2.5;
+    return Math.max(isDb ? 4 : 10, Math.round(val / step) * step);
+  }
+
+  function estimateWorkingWeight(ex, p) {
+    const isDb = /دمبل|Dumbbell|DB|نشر|جلوبازو چکشی/i.test(ex.name + ' ' + ex.en);
+    const logs = Array.isArray(p.exerciseLogs && p.exerciseLogs[ex.id]) ? p.exerciseLogs[ex.id] : [];
+    const lastValid = [...logs].reverse().find(s => Number(s.weight) > 0 && Number(s.reps) > 0);
+    if (lastValid) {
+      let target = Number(lastValid.weight);
+      let tag = 'بر اساس آخرین ثبت';
+      if (Number(lastValid.reps) >= ex.maxRep && Number(lastValid.rir) >= (ex.targetRirMin || 1)) {
+        target = roundLoad(target + (isDb ? 2 : 2.5), isDb);
+        tag = 'افزایش پلکانی DDP';
+      }
+      if (p.deloadActive) { target = roundLoad(target * 0.8, isDb); tag = 'وزنه دیلود (-۲۰٪)'; }
+      return { label: `${target} kg${isDb ? ' (هر دست)' : ''}`, note: tag };
+    }
+
+    const avgRep = ((ex.minRep || 8) + (ex.maxRep || 12)) / 2;
+    const avgRir = ((ex.targetRirMin ?? 1) + (ex.targetRirMax ?? 2)) / 2;
+    const repFactor = 1 / (1 + (avgRep + avgRir) / 30);
+
+    const prs = p.prs || {};
+    const eBench = calcE1RM(prs.bench?.w, prs.bench?.reps);
+    const eSquat = calcE1RM(prs.squat?.w, prs.squat?.reps);
+    const eRdl   = calcE1RM(prs.rdl?.w, prs.rdl?.reps);
+    const eOhp   = calcE1RM(prs.ohp?.w, prs.ohp?.reps);
+    const eRow   = calcE1RM(prs.row?.w, prs.row?.reps);
+
+    const pm = ex.primaryMuscles || [];
+    let est1RM = 0;
+    let sourceNote = 'تخمین اولیه از وزن و سابقه';
+
+    if (pm.includes('chest') && eBench > 0) {
+      est1RM = isDb ? eBench * 0.38 : (ex.type === 'isolation' ? eBench * 0.32 : eBench * 0.92);
+      sourceNote = 'کالیبره‌شده از رکورد پرس سینه';
+    } else if (pm.includes('shoulders') && (eOhp > 0 || eBench > 0)) {
+      const base = eOhp > 0 ? eOhp : eBench * 0.65;
+      est1RM = ex.type === 'isolation' ? base * 0.22 : (isDb ? base * 0.40 : base * 0.95);
+      sourceNote = 'کالیبره‌شده از رکورد پرس سرشانه';
+    } else if (pm.includes('quads') && eSquat > 0) {
+      est1RM = ex.type === 'isolation' ? eSquat * 0.50 : (isDb ? eSquat * 0.26 : eSquat * 0.95);
+      sourceNote = 'کالیبره‌شده از رکورد اسکوات/پرس پا';
+    } else if ((pm.includes('hamstrings') || pm.includes('glutes')) && (eRdl > 0 || eSquat > 0)) {
+      const base = eRdl > 0 ? eRdl : eSquat * 0.9;
+      est1RM = ex.type === 'isolation' ? base * 0.42 : (isDb ? base * 0.28 : base * 0.95);
+      sourceNote = 'کالیبره‌شده از رکورد ددلیفت/RDL';
+    } else if (pm.includes('back') && eRow > 0) {
+      est1RM = isDb ? eRow * 0.42 : eRow * 0.95;
+      sourceNote = 'کالیبره‌شده از رکورد زیربغل/لت';
+    } else if ((pm.includes('biceps') || pm.includes('triceps')) && (eRow > 0 || eBench > 0)) {
+      const base = pm.includes('biceps') ? (eRow || eBench * 0.8) : (eBench || eOhp * 1.4);
+      est1RM = isDb ? base * 0.20 : base * 0.40;
+      sourceNote = 'کالیبره‌شده از رکوردهای پایه';
+    } else {
+      // Fallback: Bodyweight * Gender * 5-Tier Experience
+      const expMultMap = { new: 0.55, novice: 0.78, inter: 1.0, adv: 1.22, elite: 1.42 };
+      const expM = expMultMap[p.exp] ?? 0.85;
+      const genM = p.gender === 'female' ? 0.62 : 1.0;
+      const bw = Number(p.weight) || 75;
+      let baseRatio = 0.85;
+      if (pm.includes('quads') || pm.includes('glutes')) baseRatio = ex.type === 'isolation' ? 0.55 : 1.15;
+      else if (pm.includes('hamstrings')) baseRatio = ex.type === 'isolation' ? 0.50 : 1.05;
+      else if (pm.includes('chest')) baseRatio = ex.type === 'isolation' ? 0.30 : 0.90;
+      else if (pm.includes('back')) baseRatio = 0.85;
+      else if (pm.includes('shoulders')) baseRatio = ex.type === 'isolation' ? 0.16 : 0.58;
+      else if (pm.includes('biceps') || pm.includes('triceps')) baseRatio = 0.35;
+      else if (pm.includes('calves')) baseRatio = 0.95;
+      est1RM = bw * genM * expM * baseRatio * (isDb ? 0.42 : 1.0);
+    }
+
+    let workW = est1RM * repFactor;
+    if (p.deloadActive) { workW *= 0.8; sourceNote += ' • دیلود -۲۰٪'; }
+    else if (ex.swapped) { workW *= 0.85; sourceNote += ' • احتیاط ایمنی -۱۵٪'; }
+    const finalW = roundLoad(workW, isDb);
+    return { label: `${finalW} kg${isDb ? ' (هر دست)' : ''}`, note: sourceNote };
+  }
+
+  function renderPrAndApeIndex() {
+    const p = profile;
+    // 1. Wingspan / Ape Index
+    const h = Number(p.height) || 178;
+    const ws = Number(p.wingspan) || h;
+    const diff = Number((ws - h).toFixed(1));
+    const ratio = (ws / h).toFixed(3);
+    const apeBox = document.getElementById('ape-index-box');
+    if (apeBox) {
+      let typeLabel, advice;
+      if (diff > 3) {
+        typeLabel = `اهرم بلند (Ape Index: +${diff} cm • نسبت ${ratio})`;
+        advice = 'مزیت مکانیکی عالی در <strong>ددلیفت و حرکات کششی</strong>؛ در پرس سینه و سرشانه دامنه حرکتی طولانی‌تر است (توصیه به دمبل، قوس ایمن کتف و توجه ویژه به حجم بازو و سرشانه).';
+      } else if (diff < -2) {
+        typeLabel = `اهرم کوتاه (Ape Index: ${diff} cm • نسبت ${ratio})`;
+        advice = 'مزیت مکانیکی عالی در <strong>پرس سینه و پرس سرشانه</strong>؛ برای ددلیفت مدل رومانیایی، تله‌بار (Trap Bar) یا هالتر با ارتفاع بالاتر راحت‌تر و ایمن‌تر است.';
+      } else {
+        typeLabel = `اهرم متعادل (Ape Index: ${diff >= 0 ? '+' : ''}${diff} cm • نسبت ${ratio})`;
+        advice = 'تناسب طول دست و قد متعادل است و اهرم حرکتی یکنواختی در هر دو الگوی پرس و کشش دارید.';
+      }
+      apeBox.innerHTML = `<div class="font-bold text-indigo-900 mb-1">📐 آنالیز طول بال (Wingspan: ${ws} cm) — ${typeLabel}</div><div>${advice}</div>`;
+    }
+
+    // 2. Sync PR inputs & e1RM badges
+    const prs = p.prs || {};
+    const keys = ['bench', 'squat', 'rdl', 'ohp', 'row'];
+    let anyPr = false;
+    keys.forEach(k => {
+      const wEl = document.getElementById('pr-w-' + k);
+      const rEl = document.getElementById('pr-r-' + k);
+      const eEl = document.getElementById('pr-e1rm-' + k);
+      const item = prs[k] || { w: '', reps: 5 };
+      if (wEl && document.activeElement !== wEl) wEl.value = item.w ?? '';
+      if (rEl && document.activeElement !== rEl) rEl.value = item.reps ?? 5;
+      const e1 = calcE1RM(item.w, item.reps);
+      if (e1 > 0) anyPr = true;
+      if (eEl) eEl.textContent = e1 > 0 ? `1RM≈${e1}kg` : '—';
+    });
+
+    const lvlBadge = document.getElementById('strength-level-badge');
+    if (lvlBadge) {
+      const bw = Number(p.weight) || 75;
+      const eB = calcE1RM(prs.bench?.w, prs.bench?.reps);
+      const eS = calcE1RM(prs.squat?.w, prs.squat?.reps);
+      if (anyPr) {
+        const refRatio = eB > 0 ? (eB / bw) : (eS > 0 ? (eS / bw) * 0.72 : 0);
+        const genScale = p.gender === 'female' ? 0.65 : 1.0;
+        const r = refRatio / genScale;
+        let lvl = 'کالیبره‌شده با رکوردهای شما';
+        if (r >= 1.55) lvl = 'سطح قدرت: الیت (Elite)';
+        else if (r >= 1.25) lvl = 'سطح قدرت: پیشرفته';
+        else if (r >= 0.95) lvl = 'سطح قدرت: متوسط';
+        else if (r >= 0.65) lvl = 'سطح قدرت: مبتدی';
+        else if (r > 0) lvl = 'سطح قدرت: تازه‌کار';
+        lvlBadge.textContent = lvl;
+        lvlBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold';
+      } else {
+        lvlBadge.textContent = 'تخمین اولیه بر اساس وزن و سابقه';
+        lvlBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold';
+      }
+    }
+
+    // 3. Render Custom PRs
+    const cList = document.getElementById('custom-pr-list');
+    const cPrs = Array.isArray(p.customPrs) ? p.customPrs : [];
+    if (cList) {
+      if (!cPrs.length) {
+        cList.innerHTML = '';
+      } else {
+        cList.innerHTML = cPrs.map((c, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-emerald-50 border border-emerald-200 text-emerald-900">
+            <strong>${c.name}:</strong> ${c.w}kg × ${c.reps} <span class="text-emerald-700 font-bold">(1RM≈${c.e1rm}kg)</span>
+            <button type="button" data-del-pr="${idx}" class="text-gray-400 hover:text-rose-600 font-bold mr-1">×</button>
+          </span>
+        `).join('');
+        cList.querySelectorAll('[data-del-pr]').forEach(b => {
+          b.addEventListener('click', () => {
+            profile.customPrs.splice(Number(b.getAttribute('data-del-pr')), 1);
+            saveProfile();
+            renderAll(false);
+          });
+        });
+      }
+    }
+  }
 
   function renderSafetyGuardrails() {
     const p = profile;
@@ -3083,7 +3358,7 @@
     const numBindings = [
       ['in-age', 'age'], ['in-height', 'height'], ['in-weight', 'weight'],
       ['in-bf', 'bf'], ['in-neck', 'neck'], ['in-waist', 'waist'], ['in-hip', 'hip'],
-      ['in-wrist', 'wrist'], ['in-ankle', 'ankle'], ['in-budget', 'budget'], ['in-baseline-steps', 'baselineSteps']
+      ['in-wrist', 'wrist'], ['in-ankle', 'ankle'], ['in-wingspan', 'wingspan'], ['in-budget', 'budget'], ['in-baseline-steps', 'baselineSteps']
     ];
     numBindings.forEach(([id, key]) => {
       document.getElementById(id).addEventListener('input', e => {
@@ -3283,6 +3558,37 @@
     addCustomSfBtn.addEventListener('click', doAddCustom);
     const nameIn = document.getElementById('custom-sf-name');
     if (nameIn) nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddCustom(); } });
+  }
+
+  document.querySelectorAll('.pr-in').forEach(el => {
+    el.addEventListener('change', () => {
+      const k = el.getAttribute('data-pr');
+      const f = el.getAttribute('data-f');
+      if (!profile.prs) profile.prs = { bench:{w:'',reps:5}, squat:{w:'',reps:5}, rdl:{w:'',reps:5}, ohp:{w:'',reps:5}, row:{w:'',reps:8} };
+      if (!profile.prs[k]) profile.prs[k] = { w: '', reps: 5 };
+      profile.prs[k][f] = el.value === '' ? '' : Number(el.value);
+      saveProfile();
+      renderAll(false);
+    });
+  });
+
+  const addCustomPrBtn = document.getElementById('btn-add-custom-pr');
+  if (addCustomPrBtn) {
+    addCustomPrBtn.addEventListener('click', () => {
+      const nameEl = document.getElementById('custom-pr-name');
+      const wEl = document.getElementById('custom-pr-w');
+      const rEl = document.getElementById('custom-pr-r');
+      const name = (nameEl.value || '').trim();
+      const w = Number(wEl.value);
+      const reps = Number(rEl.value) || 1;
+      if (!name || !w) return;
+      if (!Array.isArray(profile.customPrs)) profile.customPrs = [];
+      profile.customPrs.push({ name, w, reps, e1rm: calcE1RM(w, reps), date: new Date().toISOString().slice(0, 10) });
+      nameEl.value = ''; wEl.value = ''; rEl.value = '';
+      saveProfile();
+      renderAll(false);
+      showToast('رکورد شخصی ثبت شد');
+    });
   }
 
   bindEvents();
