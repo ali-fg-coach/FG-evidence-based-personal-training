@@ -406,6 +406,67 @@
         </div>
       </div>
     </div>
+
+    <!-- Clinical & Orthopedic Safety Guardrails (10 Presets + Custom Manual Entry) -->
+    <div class="mt-4 pt-4 border-t border-gray-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="shield-alert" class="w-4 h-4"></i></span>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-gray-900">فیلترهای ایمنی پزشکی و فیزیکی (۱۰ مورد پرتکرار + دستی)</h3>
+            <p class="text-[11px] text-gray-500">با انتخاب هر مورد، سقف پروتئین، جایگزین‌های غذایی، حرکات تمرینی و مکمل‌ها خودکار تعدیل می‌شوند.</p>
+          </div>
+        </div>
+        <span id="safety-active-count" class="badge bg-gray-100 text-gray-600">۰ فیلتر فعال</span>
+      </div>
+
+      <!-- Acute Red-Flag Gate -->
+      <label class="flex items-center gap-2 p-2.5 mb-3 rounded-xl bg-rose-50/70 border border-rose-200 text-xs text-rose-900 cursor-pointer">
+        <input id="sf-acute" type="checkbox" class="accent-rose-600 w-4 h-4 shrink-0" />
+        <span><strong>فاز حاد / نقاهت فعال:</strong> الان درد حاد (مثل کولیک کلیوی یا درد تیرکشنده دیسک)، تب، خون در ادرار یا دوره جوش‌نخوردن استخوان بعد از جراحی دارم.</span>
+      </label>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- 5 Metabolic / Medical Filters -->
+        <div class="p-3 rounded-xl bg-gray-50/70 border border-gray-200">
+          <div class="text-[11px] font-bold text-gray-700 mb-2">پزشکی و داخلی (تأثیر روی ماکرو، غذا و مکمل):</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-kidney" type="checkbox" class="accent-rose-600 w-3.5 h-3.5" /> سابقه سنگ کلیه</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-htn" type="checkbox" class="accent-rose-600 w-3.5 h-3.5" /> فشار خون بالا</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-ir" type="checkbox" class="accent-rose-600 w-3.5 h-3.5" /> مقاومت به انسولین / پیش‌دیابت</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-gerd" type="checkbox" class="accent-rose-600 w-3.5 h-3.5" /> رفلاکس معده (GERD)</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-anemia" type="checkbox" class="accent-rose-600 w-3.5 h-3.5" /> کم‌خونی / کمبود آهن</label>
+          </div>
+        </div>
+
+        <!-- 5 Orthopedic / Physical Filters -->
+        <div class="p-3 rounded-xl bg-gray-50/70 border border-gray-200">
+          <div class="text-[11px] font-bold text-gray-700 mb-2">فیزیکی و ارتوپدی (جایگزینی خودکار حرکات تمرینی):</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-back" type="checkbox" class="accent-amber-600 w-3.5 h-3.5" /> دیسک کمر / کمردرد</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-knee" type="checkbox" class="accent-amber-600 w-3.5 h-3.5" /> درد زانو / کندرومالاسی</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-shoulder" type="checkbox" class="accent-amber-600 w-3.5 h-3.5" /> آسیب یا درد شانه</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-femur" type="checkbox" class="accent-amber-600 w-3.5 h-3.5" /> پلاتین در ران / سابقه شکستگی</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="sf-wrist" type="checkbox" class="accent-amber-600 w-3.5 h-3.5" /> درد مچ دست یا آرنج</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Manual Condition Adder -->
+      <div class="mt-3 p-3 rounded-xl bg-white border border-gray-200">
+        <div class="text-[11px] font-bold text-gray-700 mb-2">افزودن محدودیت پزشکی یا فیزیکی دستی:</div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="custom-sf-name" type="text" placeholder="عنوان (مثلاً: پلاتین ساق پا، آسم ورزشی، پارگی مینیسک)" class="sm:col-span-4 px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-emerald-500 outline-none" />
+          <select id="custom-sf-cat" class="sm:col-span-3 px-2.5 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white outline-none">
+            <option value="physical">فیزیکی / ارتوپدی</option>
+            <option value="medical">پزشکی / تغذیه‌ای</option>
+          </select>
+          <input id="custom-sf-note" type="text" placeholder="قاعده یا احتیاط دلخواه (اختیاری، مثلاً: بدون پرش)" class="sm:col-span-3 px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-emerald-500 outline-none" />
+          <button id="btn-add-custom-sf" type="button" class="sm:col-span-2 px-3 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold transition">+ افزودن</button>
+        </div>
+        <div id="custom-sf-list" class="flex flex-wrap gap-2 mt-2.5"></div>
+      </div>
+    </div>
   </section>
 
   <!-- Crisp KPI Strip -->
@@ -711,6 +772,7 @@
 
   <!-- TAB 2: WORKOUT + FRACTIONAL VOLUME + HOOPER READINESS + DDP LOGGER (v4) -->
   <section id="tab-workout" class="tab-pane hidden space-y-5">
+    <div id="workout-guardrail-banner" class="hidden space-y-2"></div>
     <!-- Daily Sleep & Hooper Readiness Check-In + Reactive Deload Control -->
     <div class="card p-5 space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -859,6 +921,7 @@
 
   <!-- TAB 3: NUTRITION + DYNAMIC TDEE + TRUE MACRO ENGINE + DIET BREAKS (v4) -->
   <section id="tab-nutrition" class="tab-pane hidden space-y-5">
+    <div id="nutrition-guardrail-banner" class="hidden space-y-2"></div>
     <!-- Dynamic TDEE, 7-Day EMA Weight Trend & NEAT Step Check-In -->
     <div class="card p-5 space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1012,6 +1075,7 @@
 
   <!-- TAB 4: TIERED SUPPLEMENTS, CAFFEINE SLEEP CUTOFF & RECOVERY (v4) -->
   <section id="tab-supps" class="tab-pane hidden space-y-5">
+    <div id="supps-guardrail-banner" class="hidden space-y-2"></div>
     <!-- Caffeine Bedtime Cutoff & Creatine Saturation Controls -->
     <div class="card p-5 space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1212,6 +1276,15 @@
     injBack: false,
     injShoulder: false,
     injKnee: false,
+    acuteSymptom: false,
+    kidneyStone: false,
+    hypertension: false,
+    insulinResistance: false,
+    gerd: false,
+    anemia: false,
+    femurHardware: false,
+    wristElbow: false,
+    customSafetyFlags: [], // [{ id, name, cat: 'physical'|'medical', note }]
     budget: 20.0,
     lactose: false,
     nosupp: false,
@@ -1407,6 +1480,17 @@
       protRuleLabel = highBF ? '(2.1g/kg FFM)' : '(1.9g/kg)';
     }
 
+    // Kidney Stone Safety Guardrail: cap protein at effective hypertrophy floor (1.6-1.8 g/kg)
+    let kidneyProtCapped = false;
+    if (p.kidneyStone) {
+      const capG = Math.round(w * 1.8);
+      if (protG > capG) {
+        protG = capG;
+        kidneyProtCapped = true;
+      }
+      protRuleLabel = '(سقف ایمن سنگ کلیه 1.8g/kg)';
+    }
+
     // Hard Fat Floor (Whittaker & Wu 2021 / Iraki 2019: max(0.5 g/kg, 20% kcal))
     const fatMinG = Math.round(Math.max(0.5 * w, (0.20 * targetKcal) / 9));
     const fatDefaultG = Math.round(Math.max(fatMinG, Math.min(1.0 * w, (0.25 * targetKcal) / 9)));
@@ -1418,7 +1502,8 @@
     const lowCarbWarning = p.goal === 'cut' && p.dietPhaseMode === 'normal' && carbPerKg < 2.2;
 
     // Scaled Fiber Target (ADA: 14g/1000 kcal, clamped 20–50g)
-    const fiberG = Math.min(50, Math.max(20, Math.round(14 * (targetKcal / 1000))));
+    const fiberFloor = p.insulinResistance ? 32 : 20;
+    const fiberG = Math.min(50, Math.max(fiberFloor, Math.round(14 * (targetKcal / 1000))));
 
     // Genetic Potential (Casey Butt + ±6% uncertainty band + Kouri FFMI with BF gate)
     const H_in = h / 2.54;
@@ -1571,6 +1656,44 @@
       out.en = 'Hip Thrust / RDL';
       out.tip = 'تمرکز روی حرکت لگن بدون خم شدن شدید زانو زیر بار سنگین.';
       out.swapped = true;
+    }
+
+    if (p.femurHardware && ((out.tags && (out.tags.includes('axial_back') || out.tags.includes('knee_load'))) || out.primaryMuscles.includes('quads'))) {
+      if (out.primaryMuscles.includes('quads')) {
+        out.name = 'پرس پا کنترل‌شده یا اسپلیت اسکوات بدون ضربه (ایمن پلاتین ران)';
+        out.en = 'Controlled Leg Press / Split Squat';
+        out.reps = '10-15';
+        out.targetRirMin = Math.max(2, out.targetRirMin || 2);
+        out.targetRirMax = Math.max(3, out.targetRirMax || 3);
+        out.tip = 'فقط پس از تأیید جوش‌خوردگی کامل استخوان؛ بدون پرش/ضربه، با کنترل کامل و توقف در صورت درد روی محل پلاتین.';
+        out.swapped = true;
+      } else if (out.primaryMuscles.includes('hamstrings')) {
+        out.name = 'پشت‌پا دستگاه نشسته کنترل‌شده (ایمن پلاتین ران)';
+        out.en = 'Seated Leg Curl';
+        out.reps = '10-15';
+        out.tip = 'دامنه حرکتی بدون درد و بدون فشار محوری سنگین روی استخوان ران.';
+        out.swapped = true;
+      }
+    }
+
+    if (p.wristElbow && (out.primaryMuscles.includes('biceps') || out.primaryMuscles.includes('triceps') || out.primaryMuscles.includes('back'))) {
+      if (out.primaryMuscles.includes('biceps')) {
+        out.name = 'جلوبازو چکشی دمبل یا سیم‌کش طناب (ایمن مچ و آرنج)';
+        out.en = 'Hammer / Rope Cable Curl';
+        out.tip = 'گریپ خنثی فشار چرخشی روی تاندون آرنج و مچ دست را به حداقل می‌رساند.';
+        out.swapped = true;
+      } else if (out.primaryMuscles.includes('triceps')) {
+        out.name = 'پشت‌بازو سیم‌کش طناب (ایمن مچ و آرنج)';
+        out.en = 'Rope Cable Triceps Extension';
+        out.tip = 'استفاده از طناب به‌جای میله صاف، تنش مفصل آرنج و مچ را کاهش می‌دهد.';
+        out.swapped = true;
+      } else if (out.primaryMuscles.includes('back')) {
+        out.tip = (out.tip ? out.tip + ' • ' : '') + 'استفاده از بند لیفت برای کاهش فشار روی ساعد و آرنج توصیه می‌شود.';
+      }
+    }
+
+    if (p.hypertension && out.tags && (out.tags.includes('axial_back') || out.tags.includes('knee_load'))) {
+      out.tip = (out.tip ? out.tip + ' • ' : '') + 'فشار خون: از حبس نفس طولانی (والسالوا) پرهیز کرده و هنگام فشار بازدم کنترل‌شده داشته باشید.';
     }
 
     // Priority bonus volume
@@ -1821,7 +1944,17 @@
     addUsage('oats', oatsG / 1000);
     const m1Parts = [macroOf('egg', eggsCount), macroOf('oats', oatsG)];
     let m1ExtraText;
-    if (useDairy && v === 1) {
+    if (p.kidneyStone) {
+      if (useDairy) {
+        addUsage('yogurt', yogG / 1000);
+        m1Parts.push(macroOf('yogurt', yogG));
+        m1ExtraText = `${yogG} گرم ماست کم‌نمک (جایگزین کم‌اگزالات + تأمین کلسیم غذایی)`;
+      } else {
+        addUsage('oliveOil', 12 / 1000);
+        m1Parts.push(macroOf('oliveOil', 12));
+        m1ExtraText = `۱۲ گرم روغن زیتون فرابکر (جایگزین کم‌اگزالات کره بادام‌زمینی)`;
+      }
+    } else if (useDairy && v === 1) {
       addUsage('yogurt', yogG / 1000);
       m1Parts.push(macroOf('yogurt', yogG));
       m1ExtraText = `${yogG} گرم ماست یونانی کم‌چرب`;
@@ -2022,7 +2155,12 @@
     }
 
     const list = [
-      {
+      p.kidneyStone ? {
+        name: `کراتین مونوهیدرات (${creatineG} گرم) — حالت احتیاط / اختیاری`,
+        priority: 'احتیاط سنگ کلیه',
+        badge: 'bg-amber-50 text-amber-800',
+        desc: `با سابقه سنگ کلیه، مصرف کراتین اختیاری و منوط به نوشیدن آب کافی (۳.۵–۴ لیتر) و نبود اختلال عملکرد کلیه است. توجه: کراتین سطح کراتینین آزمایش خون را کاذب بالا می‌برد (Cystatin C معیار دقیق‌تر است).`
+      } : {
         name: `کراتین مونوهیدرات — روزانه ${creatineG} گرم`,
         priority: 'Tier A — ضروری‌ترین (Kreider 2017/2025)',
         badge: 'bg-emerald-50 text-emerald-700',
@@ -2030,7 +2168,14 @@
       }
     ];
 
-    if (caff.stimSafeLight) {
+    if (p.hypertension) {
+      list.push({
+        name: 'پمپ بدون محرک و کم‌سدیم (ال-سیترولین خالص)',
+        priority: 'فیلتر فشار خون بالا',
+        badge: 'bg-rose-50 text-rose-700',
+        desc: 'به‌دلیل فیلتر فشار خون بالا، از پری‌ورک‌اوت‌های پُرکافئین و پُرسیدیم پرهیز شود تا جهش حاد فشار خون رخ ندهد.'
+      });
+    } else if (caff.stimSafeLight) {
       list.push({
         name: `کافئین قبل تمرین (${caff.doseMin}–${Math.min(250, caff.doseMax)} میلی‌گرم)`,
         priority: 'Tier A — افزایش توان (Guest 2021)',
@@ -2063,10 +2208,12 @@
         desc: 'دقت کنید مجموع EPA+DHA روی برچسب ملاک است نه وزن کل کپسول روغن ماهی (به‌ویژه اگر کمتر از ۲ وعده ماهی چرب در هفته می‌خورید).'
       },
       {
-        name: 'ویتامین D3 (آزمایش‌محور) + الکترولیت/سدیم',
+        name: (p.hypertension || p.kidneyStone) ? 'ویتامین D3 (آزمایش‌محور — بدون سدیم اضافه)' : 'ویتامین D3 (آزمایش‌محور) + الکترولیت/سدیم',
         priority: 'Tier B — موقعیتی',
         badge: 'bg-gray-100 text-gray-700',
-        desc: 'ویتامین D3 فقط در صورت کمبود در آزمایش 25(OH)D؛ سدیم کافی اطراف تمرین برای پمپ بهتر و پیشگیری از افت >۲٪ آب بدن (در صورت نداشتن فشار خون بالا).'
+        desc: (p.hypertension || p.kidneyStone)
+          ? 'ویتامین D3 فقط در صورت کمبود در آزمایش 25(OH)D. به‌دلیل فیلتر فشار خون/سنگ کلیه، از افزودن سدیم مازاد پرهیز شود.'
+          : 'ویتامین D3 فقط در صورت کمبود در آزمایش 25(OH)D؛ سدیم کافی اطراف تمرین برای پمپ بهتر و پیشگیری از افت >۲٪ آب بدن (در صورت نداشتن فشار خون بالا).'
       }
     );
 
@@ -2702,6 +2849,7 @@
     if (rebuildPrices) renderPriceEditor();
     renderMeasurementsSection();
     renderCharts(m);
+    renderSafetyGuardrails();
     renderSourcesTab();
     if (window.lucide) window.lucide.createIcons();
   }
@@ -2740,6 +2888,122 @@
   ];
 
   let activeSourceCat = 'all';
+
+  function renderSafetyGuardrails() {
+    const p = profile;
+    const mapIds = [
+      ['sf-acute', 'acuteSymptom'],
+      ['sf-kidney', 'kidneyStone'],
+      ['sf-htn', 'hypertension'],
+      ['sf-ir', 'insulinResistance'],
+      ['sf-gerd', 'gerd'],
+      ['sf-anemia', 'anemia'],
+      ['sf-back', 'injBack'],
+      ['sf-knee', 'injKnee'],
+      ['sf-shoulder', 'injShoulder'],
+      ['sf-femur', 'femurHardware'],
+      ['sf-wrist', 'wristElbow']
+    ];
+    mapIds.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (el) el.checked = !!p[key];
+    });
+
+    const customs = Array.isArray(p.customSafetyFlags) ? p.customSafetyFlags : [];
+    const activeBuiltInCount = mapIds.filter(([, k]) => k !== 'acuteSymptom' && p[k]).length;
+    const totalActive = activeBuiltInCount + customs.length + (p.acuteSymptom ? 1 : 0);
+    const badgeEl = document.getElementById('safety-active-count');
+    if (badgeEl) {
+      badgeEl.textContent = totalActive ? `${totalActive} فیلتر فعال` : '۰ فیلتر فعال';
+      badgeEl.className = totalActive ? 'badge bg-rose-50 text-rose-700 border border-rose-200' : 'badge bg-gray-100 text-gray-600';
+    }
+
+    // Render custom chips
+    const listEl = document.getElementById('custom-sf-list');
+    if (listEl) {
+      if (!customs.length) {
+        listEl.innerHTML = '<span class="text-[11px] text-gray-400">محدودیت دستی ثبت نشده است.</span>';
+      } else {
+        listEl.innerHTML = customs.map((c, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border ${c.cat === 'physical' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-rose-50 border-rose-200 text-rose-900'}">
+            <strong>${c.name}</strong>${c.note ? `<span class="opacity-75">(${c.note})</span>` : ''}
+            <button type="button" data-del-sf="${idx}" class="text-gray-500 hover:text-rose-700 font-bold mr-1" title="حذف">×</button>
+          </span>
+        `).join('');
+        listEl.querySelectorAll('[data-del-sf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-del-sf'));
+            profile.customSafetyFlags.splice(idx, 1);
+            saveProfile();
+            renderAll(false);
+          });
+        });
+      }
+    }
+
+    // Build banners per tab
+    const acuteHtml = p.acuteSymptom ? `
+      <div class="p-3.5 rounded-xl bg-rose-600 text-white text-xs leading-relaxed shadow-sm">
+        <strong>⛔ توقف ایمنی — فاز حاد فعال است:</strong> با وجود درد حاد، تب، خون در ادرار یا دوره نقاهت جراحی/جوش‌نخوردن استخوان، تمرین سنگین و مکمل‌های ورزشی متوقف شود و فقط پس از رفع فاز حاد و تأیید تخصصی ادامه دهید.
+      </div>` : '';
+
+    const wNotes = [];
+    if (p.injBack) wNotes.push('<strong>دیسک کمر:</strong> حرکات با بار محوری سنگین خودکار جایگزین شدند (پیشنهاد: گرم‌کردن McGill Big 3 و حفظ RIR ≥ 2).');
+    if (p.injKnee) wNotes.push('<strong>درد زانو:</strong> فشار مستقیم روی زانو کاهش یافت و حرکات زنجیره خلفی جایگزین شدند.');
+    if (p.injShoulder) wNotes.push('<strong>شانه:</strong> پرس‌ها به گریپ خنثی/صفحه کتف تبدیل شدند (چرخش خارجی قبل تمرین).');
+    if (p.femurHardware) wNotes.push('<strong>پلاتین در ران / شکستگی:</strong> تمرین اندام درگیر فقط پس از تأیید جوش‌خوردگی کامل استخوان؛ پرش/ضربه (Impact) حذف و حرکات پا به مدل کنترل‌شده با RIR 2-3 تبدیل شد.');
+    if (p.wristElbow) wNotes.push('<strong>مچ دست و آرنج:</strong> میله صاف به طناب/گریپ خنثی تغییر کرد و استفاده از بند لیفت در کشش‌ها توصیه می‌شود.');
+    if (p.hypertension) wNotes.push('<strong>فشار خون بالا:</strong> از حبس نفس طولانی (والسالوا) و ست‌های حداکثری زیر ۵ تکرار پرهیز کنید.');
+    customs.filter(c => c.cat === 'physical').forEach(c => {
+      wNotes.push(`<strong>${c.name} (دستی):</strong> ${c.note || 'حرکات تحریک‌کننده این ناحیه را با دامنه بدون درد جایگزین کنید.'}`);
+    });
+
+    const nNotes = [];
+    if (p.kidneyStone) nNotes.push('<strong>سنگ کلیه:</strong> سقف پروتئین روی 1.8g/kg قفل شد، کره بادام‌زمینی (پُراگزالات) از صبحانه حذف شد؛ هدف مایعات ۳.۵–۴ لیتر + آبلیموترش تازه (ادرار ≥۲.۵ لیتر) و سدیم <۲۳۰۰ میلی‌گرم.');
+    if (p.hypertension) nNotes.push('<strong>فشار خون بالا:</strong> سدیم روزانه زیر ۱,۵۰۰–۲,۰۰۰ میلی‌گرم نگه داشته شود و سبزیجات غنی از پتاسیم در وعده‌ها باشد.');
+    if (p.insulinResistance) nNotes.push('<strong>مقاومت به انسولین:</strong> کف فیبر به ≥۳۲ گرم افزایش یافت؛ کربوهیدرات اصلی اطراف تمرین باشد، از ریفید قندی پرهیز شود و ۱۰–۱۵ دقیقه پیاده‌روی بعد از غذا انجام شود.');
+    if (p.gerd) nNotes.push('<strong>رفلاکس معده:</strong> وعده سنگین یا پروتئین قبل خواب ۲–۳ ساعت قبل از دراز کشیدن نباشد و قهوه ناشتا محدود شود.');
+    if (p.anemia) nNotes.push('<strong>کم‌خونی / آهن:</strong> چای، قهوه و لبنیات حداقل ۱–۲ ساعت با وعده گوشت/آهن فاصله داشته باشند و همراه غذا منبع ویتامین C (فلفل دلمه‌ای/لیمو) مصرف شود.');
+    customs.filter(c => c.cat === 'medical').forEach(c => {
+      nNotes.push(`<strong>${c.name} (دستی):</strong> ${c.note || 'محدودیت غذایی/پزشکی ثبت‌شده توسط کاربر.'}`);
+    });
+
+    const sNotes = [];
+    if (p.kidneyStone) sNotes.push('<strong>سنگ کلیه:</strong> از <strong>ویتامین C دوز بالا (>۵۰۰mg)</strong>، مکمل کلسیم جدا از غذا و مسکن‌های NSAID پرهیز شود؛ کراتین در حالت احتیاط/اختیاری قرار گرفت.');
+    if (p.hypertension) sNotes.push('<strong>فشار خون بالا:</strong> محرک‌های قوی و سدیم اضافه از پیشنهاد مکمل‌ها حذف شدند.');
+    if (p.gerd) sNotes.push('<strong>رفلاکس معده:</strong> از مصرف کافئین/پری‌ورک‌اوت با معده خالی پرهیز شود.');
+    if (p.anemia) sNotes.push('<strong>کم‌خونی:</strong> مکمل آهن فقط بر اساس آزمایش CBC و Ferritin تنظیم شود.');
+    customs.forEach(c => {
+      sNotes.push(`<strong>${c.name} (دستی):</strong> ${c.note || 'پیش از مصرف مکمل‌های جدید تداخل با این وضعیت بررسی شود.'}`);
+    });
+
+    const fillBanner = (id, items, colorCls) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!acuteHtml && !items.length) {
+        el.classList.add('hidden');
+        el.innerHTML = '';
+        return;
+      }
+      el.classList.remove('hidden');
+      el.innerHTML = acuteHtml + (items.length ? `
+        <div class="p-3.5 rounded-xl border text-xs leading-relaxed space-y-1.5 ${colorCls}">
+          <div class="font-bold flex items-center gap-1.5"><span>🛡️</span><span>فیلترهای ایمنی فعال روی این بخش:</span></div>
+          <ul class="list-disc pr-4 space-y-1">${items.map(t => `<li>${t}</li>`).join('')}</ul>
+        </div>` : '');
+    };
+
+    fillBanner('workout-guardrail-banner', wNotes, 'bg-amber-50/80 border-amber-200 text-amber-950');
+    fillBanner('nutrition-guardrail-banner', nNotes, 'bg-sky-50/80 border-sky-200 text-sky-950');
+    fillBanner('supps-guardrail-banner', sNotes, 'bg-rose-50/70 border-rose-200 text-rose-950');
+
+    // Also update existing workout-safety-badge
+    const wsBadge = document.getElementById('workout-safety-badge');
+    if (wsBadge) {
+      wsBadge.classList.toggle('hidden', !(p.injBack || p.injShoulder || p.injKnee || p.femurHardware || p.wristElbow || p.hypertension));
+    }
+  }
+
   function renderSourcesTab() {
     const grid = document.getElementById('sources-grid');
     if (!grid) return;
@@ -2839,6 +3103,10 @@
 
     const checkBindings = [
       ['inj-back', 'injBack'], ['inj-shoulder', 'injShoulder'], ['inj-knee', 'injKnee'],
+    ['sf-acute', 'acuteSymptom'], ['sf-kidney', 'kidneyStone'], ['sf-htn', 'hypertension'],
+    ['sf-ir', 'insulinResistance'], ['sf-gerd', 'gerd'], ['sf-anemia', 'anemia'],
+    ['sf-back', 'injBack'], ['sf-knee', 'injKnee'], ['sf-shoulder', 'injShoulder'],
+    ['sf-femur', 'femurHardware'], ['sf-wrist', 'wristElbow'],
       ['in-lactose', 'lactose'], ['in-nosupp', 'nosupp'],
       ['in-noredmeat', 'noRedMeat'], ['in-nochicken', 'noChicken'], ['in-presleep', 'preSleepProtein']
     ];
@@ -2991,7 +3259,33 @@
   }
 
   window.onload = function() {
-    bindEvents();
+    const addCustomSfBtn = document.getElementById('btn-add-custom-sf');
+  if (addCustomSfBtn) {
+    const doAddCustom = () => {
+      const nameEl = document.getElementById('custom-sf-name');
+      const catEl = document.getElementById('custom-sf-cat');
+      const noteEl = document.getElementById('custom-sf-note');
+      const name = (nameEl.value || '').trim();
+      if (!name) return;
+      if (!Array.isArray(profile.customSafetyFlags)) profile.customSafetyFlags = [];
+      profile.customSafetyFlags.push({
+        id: 'csf_' + Date.now(),
+        name,
+        cat: catEl.value || 'physical',
+        note: (noteEl.value || '').trim()
+      });
+      nameEl.value = '';
+      noteEl.value = '';
+      saveProfile();
+      renderAll(false);
+      showToast('فیلتر ایمنی دستی اضافه شد');
+    };
+    addCustomSfBtn.addEventListener('click', doAddCustom);
+    const nameIn = document.getElementById('custom-sf-name');
+    if (nameIn) nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddCustom(); } });
+  }
+
+  bindEvents();
     renderAll(true);
   };
 })();
